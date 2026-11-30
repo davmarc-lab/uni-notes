@@ -1,0 +1,656 @@
+\chapter{Message Passing Models}\label{chap:mp_message_passing_models} % (fold)
+\section{Message Passing}\label{sec:mp_message_passing} % (fold)
+The only way for \hyperref[def:process]{Processes} to interact is by exchanging messages: \textbf{send} and \textbf{receive} primitives; with no other abstractions allowed, no shared objects, no  \hyperref[def:monitor]{Monitors}, no \hyperref[sub:cp_locks]{Locks}, no \hyperref[def:semaphore]{Semaphores}.
+\emptyln{}
+Natural model for \hyperref[def:distr-prog]{Distributed Programming}, but more and more considered also for \hyperref[def:conc-prog]{Concurrent Programming} in general in mainstream languages/frameworks/technologies.
+To avoid pitfalls introduced by multithreaded programming and related synchronization/mutual exclusion mechanism.
+\begin{note}
+    Implemented in HTML5 Web Workers, actors frameworks, recent languages
+\end{note}
+%
+\subsection{Basic Communication Primitives}\label{sub:mp_basic_communication_primitives} % (fold)
+\begin{definition}{Channel}{channel}
+    A \textbf{channel} is defined as:
+    \begin{codeblock}[]{}
+        ch(type id1, ..., type idn)
+    \end{codeblock}
+    where:
+    \begin{itemize}
+        \item \texttt{ch} is the channel name;
+        \item \texttt{type} and \texttt{id} are the types and the names of the data fields in messages transmitted via the channel;
+    \end{itemize}
+    \begin{critical}[Atomicity]
+        The access to the content of each channel is \textbf{atomic}, they are declared global to \hyperref[def:process]{Processes}
+    \end{critical}
+\end{definition}
+\begin{definition}{Send}{send}
+    A \textbf{send} operation is defined as:
+    \begin{codeblock}[]{}
+        ch(expr1, expr2, ..., exprn)
+    \end{codeblock}
+    where \texttt{expr} are expressions whose type must be the same as those of the corresponding fields in the declaration of \texttt{ch}.
+    \begin{note}
+        Sending a message composed by expressions \texttt{expr1, expr2, ...} through channel \texttt{ch}
+    \end{note}
+\end{definition}
+\begin{definition}{Receive}{receive}
+    A \textbf{receive} operation is defined as:
+    \begin{codeblock}[]{}
+        ch(var1, var2, ..., varn)
+    \end{codeblock}
+    where \texttt{var1, var2, ...} are variables whose type must be the same as those of the corresponding fields in the declaration of \texttt{ch}.
+    \begin{note}
+        Receiving a message from a channel \texttt{ch}
+    \end{note}
+\end{definition}
+% subsection Basic Communication Primitives (end)
+%
+\subsection{Synchronous vs Asynchronous Communication}\label{sub:mp_synchronous_vs_asynchronous_communication} % (fold)
+\begin{definition}{Synchronous Communication}{sync-comm}
+    A \hyperref[def:send]{Send} of a message on a \hyperref[def:channel]{Channel} is blocked until the \textbf{message} is \hyperref[def:receive]{Received} on the same \hyperref[def:channel]{Channel}.
+    A \hyperref[def:receive]{Receive} is blocked until a message is inserted in the \hyperref[def:channel]{Channel}.
+    \begin{note}
+        Most primitive model, used in process algebra
+    \end{note}
+\end{definition}
+\begin{definition}{Asynchronous Communication}{async-comm}
+    \hyperref[def:channel]{Channels} has a \textbf{FIFO buffer} where \textbf{messages} are enqueued.
+    A \hyperref[def:send]{Send} of a message on a \hyperref[def:channel]{Channel} succeeds as soon as the message is enqueued in the \hyperref[def:channel]{Channel}.
+    A \hyperref[def:receive]{Receive} is blocked until a message is available on the \hyperref[def:channel]{Channel}.
+    \begin{note}
+        In some models/systems, \hyperref[def:channel]{Channels} with asynchronous message passing are also called \textbf{ports}
+    \end{note}
+\end{definition}
+% subsection Synchronous vs Asynchronous Communication (end)
+%
+\subsection{Communication Schemes}\label{sub:mp_communication_schemes} % (fold)
+The simplest one is the \textbf{one-to-one} communication model, where a \hyperref[def:channel]{Channel} can be used only by a couple of \hyperref[def:process]{Processes}, typical in \hyperref[def:sync-comm]{Synchronous Communication}.
+\emptyln{}
+The most general one is the \textbf{many-to-many} model, where the same \hyperref[def:channel]{Channel} can be used by multiple senders and multiple receivers:
+\begin{itemize}
+    \item competition in receiving messages;
+    \item non-determinism;
+\end{itemize}
+\begin{note}
+    The \textbf{many-to-one} scheme is typically used with \hyperref[def:async-comm]{Ports}: each port can have only a single \textbf{receiver} but multiple \textbf{senders}
+\end{note}
+\begin{example}{Simple Example}{}
+    \begin{ctable}{|l|l|l|}
+        \hline
+        \multicolumn{3}{|l|}{\texttt{chan requestA(int value)}} \\
+        \multicolumn{3}{|l|}{\texttt{chan requestB(int value)}} \\
+        \multicolumn{3}{|l|}{\texttt{chan response(int value)}} \\
+        \hline
+        \textbf{P} & \textbf{Q} & \textbf{R} \\
+        \hline
+        \texttt{r1, r2: integer} & \texttt{r: integer} & \texttt{r: integer} \\
+        \texttt{...} & \texttt{...} & \texttt{...} \\
+        \texttt{send requestA(5)} & \texttt{receive requestA(r)} & \texttt{receive requestB(r)} \\
+        \texttt{send requestB(6)} & \texttt{send response(r * 2)} & \texttt{send response(r + 1)} \\
+        \texttt{receive response(r1)} & \texttt{...} & \texttt{...} \\
+        \texttt{receive response(r2)} & & \\
+        \texttt{write(r1 + r2)} & & \\
+        \texttt{...} & & \\
+        \hline
+    \end{ctable}
+\end{example}
+\begin{example}{Simple Producer-Consumer}{}
+    A producer and a consumer interacting by means of a single \hyperref[def:channel]{Channel}.
+    \begin{ctable}{|l|l|}
+        \hline
+        \multicolumn{2}{|l|}{\texttt{chan buf(int)}} \\
+        \hline
+        \textbf{Producer} & \textbf{Consumer} \\
+        \hline
+        \texttt{integer x} & \texttt{integer y} \\
+        \texttt{} & \texttt{} \\
+        \texttt{loop forever:} & \texttt{loop forever:} \\
+        \texttt{p1: x $\leftarrow$ produce} & \texttt{q1: receive buf(y)} \\
+        \texttt{p2: send buf(x)} & \texttt{q2: consume(y)} \\
+        \hline
+    \end{ctable}
+\end{example}
+\subsubsection{Pipeline}\label{sub:mp_pipeline} % (fold)
+A \hyperref[def:process]{Process} assembling lines of characters functioning as a \hyperref[sub:ed_filter_pipeline]{Filter} in pipeline architecture.
+\begin{codeblock}[bash]{}
+    chan input(char), output(char[MAXLINE])
+
+    process CharToLine {
+        char line[MAXLINE+1];
+        int i = 0;
+        while (true) {
+            receive input(line[i]);
+            while (line[i] != CR and i < MAXLINE){
+                i = i + 1;
+                receive input(line[i]);
+            }
+            line[i] = EOL;
+            send output(line)
+            i = 0;
+        }
+    }
+\end{codeblock}
+% subsubsection Pipeline (end)
+%
+\subsubsection{Client-Server Interaction}\label{sub:mp_client_server_interaction} % (fold)
+General client-server architecture using \hyperref[def:channel]{Channels}.
+\begin{codeblock}[bash]{}
+    chan request(int, kind, arg_type);
+    chan[NCLIENTS] reply(arg_result);
+    process Client[i = 0...N-1] {
+        arg_type myargs;
+        res_type myres;
+        <init args>
+        send request(i, opXXX, myargs);
+        receive reply[i](myres);
+    }
+\end{codeblock}
+%
+\paragraph{Server Side: Active Monitors}\label{par:mp_server_side_active_monitors} % (fold)
+The server \hyperref[def:process]{Process} waiting request operation on a request \hyperref[def:channel]{Channel} and providing a result on a \textbf{dedicated} \hyperref[def:channel]{Channel}:
+\begin{itemize}
+    \item functioning as \textbf{active \hyperref[def:monitor]{Monitor}};
+    \item typically used for implementing \textbf{resource allocator \hyperref[def:process]{Processes}};
+\end{itemize}
+\begin{codeblock}[bash]{}
+    chan request(int, kind, arg_type);
+    chan[NCLIENTS] reply(arg_result);
+    process Server {
+        int clientID;
+        op_kind kind;
+        arg_type args;
+        res_type res;
+
+        <init code>
+        while (true) {
+            receive request(clientID, kind, args);
+            if (kind == op1){
+                body of op1
+            } else ...
+        } else if (kind == opN){
+            body of opN
+        }
+        send reply[clientID](results);
+    }
+\end{codeblock}
+% paragraph Server Side: Active Monitors (end)
+% subsubsection Client-Server Interaction (end)
+%
+\subsubsection{Passive and Active resource}\label{sub:mp_passive_and_active_resource} % (fold)
+\begin{codeblock}[bash]{From}
+    monitor ResAllocator {
+        int avail = MAXUNITS;
+        set units = <initial value>;
+        cond free;
+        procedure res_id acquire(){
+            res_id id
+            if (avail == 0)
+            waitC(free);
+            else
+            avail = avail - 1;
+            id = remove(units);
+            return id
+        }
+        procedure release(res_id id){
+            insert(units,id);
+            if (emptyC(free))
+            avail = avail + 1;
+            else
+            signalC(free);
+        }
+    }
+\end{codeblock}
+\begin{codeblock}[bash]{To}
+    chan request(int cliendID, int type)
+    chan[N] reply(res_id id)
+    process ResAllocator {
+        int clientID;
+        int avail = MAXUNITS;
+        queue pending; # initially empty
+        set units = <initial value>;
+        op_kind kind; res_id id;
+        while (true) {
+            receive request(clientID, kind);
+            if (kind == ACQUIRE){
+                if (avail > 0)
+                avail = avail - 1;
+                id = remove(units);
+                send reply[clientID](id);
+            } else insert(pending, clientID);
+        } else if (kind == RELEASE){
+            if empty(pending){
+                insert(units,id);
+                avail = avail + 1;
+            } else {
+                remove(pending, clientID);
+                send reply[clientID](id);
+            }
+        }
+    }
+\end{codeblock}
+\begin{codeblock}[bash]{Client}
+    process Client[i = 0...N-1] {
+        arg_type myargs;
+        res_id id;
+        ...
+        send request(i, ACQUIRE);
+        receive reply[i](id);
+        # use resource
+        send request(i, RELEASE);
+    }
+\end{codeblock}
+\begin{ctable}{|l|l|}
+    \hline
+    \textbf{Monitor Based} & \textbf{Process Based} \\
+    \hline
+    Permanent variables & Local Server variables \\
+    \hline
+    Procedure identifiers & \texttt{request} \hyperref[def:channel]{Channel} and operation kinds \\
+    \hline
+    Procedure call & \texttt{send request(...), receive reply(...)} \\
+    \hline
+    Monitor entry & \texttt{receive request(...)} \\
+    \hline
+    Procedure return & \texttt{send reply(...)} \\
+    \hline
+    \texttt{wait} statement & Save pending requests \\
+    \hline
+    \texttt{signal} statement & Retrieve and process pending requests \\
+    \hline
+    Procedure bodies & cases in switch statement on operation kind \\
+    \hline
+\end{ctable}
+% subsubsection Passive and Active resource (end)
+% subsection Communication Schemes (end)
+%
+\subsection{Guarded Communication}\label{sub:mp_guarded_communication} % (fold)
+\begin{quote}[Problem]
+    How to receive messages that can arrive on multiple \hyperref[def:channel]{Channels} at the same time?
+\end{quote}
+Using \textbf{guards}, introduced by Dijkstra in 1974, both in the synchronous and asynchronous case.
+Mechanism used to realize \textbf{selective receive} using a select statement.
+\begin{definition}{Guarded Communication Statement}{guard-statem}
+    A \textbf{Guarded Communication Statement} is defined as:
+    \[
+        B\ ;\ C\ \rightarrow\ S
+    \]
+    where:
+    \begin{itemize}
+        \item $B$ is a boolean expression, if omitted the value is \texttt{true};
+        \item $C$ is a communication statement, typically receive;
+        \item $S$ is a statement block or list;
+    \end{itemize}
+    \begin{definition}{Guard}{guard}
+        Together $B$ and $C$ comprise what is called \textbf{guard}:
+        \begin{itemize}
+            \item a guard \textbf{succeeds} if $B$ is true and executing $C$ would not cause a delay;
+            \item a guard \textbf{fails} if $B$ is false;
+            \item a guard \textbf{blocks} if $C$ cannot yet be executed;
+        \end{itemize}
+    \end{definition}
+\end{definition}
+%
+\subsubsection{Selection Guarded Communication}\label{sub:mp_selection_guarded_communication} % (fold)
+With if statement:
+\begin{codeblock}[bash]{}
+    if B1;C1 -> S1;
+    [] B2;C2 -> S2;
+    [] B3;C3 -> S3;
+    fi
+\end{codeblock}
+\begin{note}[Semantics]
+    First evaluate the boolean expression in the \hyperref[def:guard]{Guards}:
+    \begin{itemize}
+        \item if all fails, then if terminates with no effect;
+        \item if at least one succeeds, choose one of them \textbf{non-deterministically};
+        \item if all \hyperref[def:guard]{Guards} block, then wait until one \hyperref[def:guard]{Guard} succeeds;
+    \end{itemize}
+    Second execute the $C$ statement for the chosen \hyperref[def:guard]{Guard}; finally execute the $S$ block.
+\end{note}
+\begin{example}{Guarded command example}{}
+    \begin{codeblock}[bash]{}
+        if nReqs < max; receive computeSum(a, b, i)
+        -> nReqs += 1; send result[i](a + b)
+        [] nReqs < max; receive computeMul(a, b, i)
+        -> nReqs += 1; send result[i](a * b)
+        fi
+    \end{codeblock}
+\end{example}
+% subsubsection Selection Guarded Communication (end)
+%
+\subsubsection{Loop Guarded Communication}\label{sub:mp_loop_guarded_communication} % (fold)
+With loop statements, represented by \texttt{do} statement:
+\begin{codeblock}[bash]{}
+do B1;C1 -> S1;
+[] B2;C2 -> S2;
+[] B3;C3 -> S3;
+od
+\end{codeblock}
+In this case the selection process is repeated until all guards fail:
+\begin{codeblock}[bash]{}
+    process Copy(chan in(char), chan out(char)) {
+        char buffer[10];
+        int front = 0, rear = 0, count = 0;
+        do count < 10; receive in(buffer[rear])
+            -> count++; rear = (rear+1) % 10;
+        [] count > 0; send out(buffer[front])
+            -> count--; front = (front+1) % 10;
+        od
+    }
+\end{codeblock}
+\begin{example}{Producer Consumers}{}
+    Wrapping the bounded-buffer with a resource allocator \hyperref[def:process]{Process}.
+    \begin{cimage}
+        \includegraphics[width=.8\textwidth]{assets/20261130_182218.png}
+    \end{cimage}
+\end{example}
+% subsubsection Loop Guarded Communication (end)
+% subsection Guarded Communication (end)
+%
+\subsection{Peer To Peer Interaction}\label{sub:mp_peer_to_peer_interaction} % (fold)
+Decentralized of the responsibilities among the interacting parts: coordination by means of proper message-based interaction protocols among the peers.
+\emptyln{}
+An example, ``the exchanging values problem'':
+\begin{itemize}
+    \item $N$ \hyperref[def:process]{Processes}, each one with a local integer value $v$;
+    \item the goal for all \hyperref[def:process]{Processes} is to learn the smallest and the largest of the $n$ local values;
+\end{itemize}
+Three different solution types:
+\begin{itemize}
+    \item \textbf{centralized};
+    \item \textbf{symmetric};
+    \item \textbf{ring};
+\end{itemize}
+%
+\subsubsection{Centralized Solution}\label{sub:mp_centralized_solution} % (fold)
+One coordinator \hyperref[def:process]{Process} receiving values from any other \hyperref[def:process]{Process} and establishing the minimum and maximum.
+\begin{codeblock}[bash]{}
+    chan values(int), results[n](int smallest, int largest);
+    process P[0] {  # coordinator
+        int v = ...;
+        int new, smallest = v, largest = v; # initial state
+        for i in [1... n-1] {
+            receive values(new);
+            if (new < smallest)
+                smallest = new;
+            if (new > largest)
+                largest = new;
+        }
+        # send the result to the other processes
+        for i in [1...n-1]{
+            send results[i](smallest,largest);
+        }
+    }
+
+    process P[i] {
+        int v = ..., smallest, largest;
+        send values(v);
+        receive results[i](smallest, largest);
+    }
+\end{codeblock}
+\begin{note}
+    \begin{cimage}
+        \includegraphics[width=.4\textwidth]{assets/20261130_185104.png}
+    \end{cimage}
+    \begin{multicols}{2}
+        \begin{itemize}
+            \item Small number of messages;
+            \item Bottleneck with coordinator \hyperref[def:process]{Processes};
+            \item Coordinators \hyperref[def:receive]{Receive} delayed;
+        \end{itemize}
+    \end{multicols}
+\end{note}
+% subsubsection Centralized Solution (end)
+%
+\subsubsection{Symmetric Solution}\label{sub:mp_symmetric_solution} % (fold)
+Each \hyperref[def:process]{Process} executes the same algorithm:
+\begin{itemize}
+    \item first it \hyperref[def:send]{Sends} its value to all the others;
+    \item each \hyperref[def:process]{Process} in parallel computes the min max;
+\end{itemize}
+\begin{codeblock}[bash]{}
+    chan values[n](int);
+    process P[i = 0 to n - 1] {
+        int v = ...;
+        int new, smallest = v, largest = v; # initial state
+        # send my values to other processes
+        for j in [0...n-1], j != i {
+            send values[j](v);
+            # gather values and save the smallest and largest
+            for k in [1...n-1]{
+                receive values[i](new);
+                if (new < smallest)
+                    smallest = new;
+                if (new > largest)
+                    largest = new;
+            }
+        }
+    }
+\end{codeblock}
+\begin{note}
+    \begin{cimage}
+        \includegraphics[width=.4\textwidth]{assets/20261130_185344.png}
+    \end{cimage}
+    \begin{multicols}{2}
+        \begin{itemize}
+            \item large number of messages: $N\times \pt{\dec N}$
+            \item maximizing distribution concurrency;
+        \end{itemize}
+    \end{multicols}
+\end{note}
+% subsubsection Symmetric Solution (end)
+%
+\subsubsection{Ring Solution}\label{sub:mp_ring_solution} % (fold)
+Organizing \hyperref[def:process]{Processes} into a logical ring:
+\begin{itemize}
+    \item each \hyperref[def:process]{Process} $P[i]$ \hyperref[def:receive]{Receives} messages from its predecessor and \hyperref[def:send]{Sends} messages to its successor;
+    \item 2 stages: determining the global min and max, spreading min and max;
+\end{itemize}
+\begin{codeblock}[bash]{}
+    chan values[n](int);
+    process P[i = 0 to n - 1] {
+        int v = ...;
+        int new, smallest = v, largest = v; # initial state
+        # send my values to other processes
+        for j in [0...n-1], j != i {
+            send values[j](v);
+            # gather values and save the smallest and largest
+            for k in [1...n-1]{
+                receive values[i](new);
+                if (new < smallest)
+                    smallest = new;
+                if (new > largest)
+                    largest = new;
+            }
+        }
+    }
+\end{codeblock}
+\begin{note}
+    \begin{cimage}
+        \includegraphics[width=.4\textwidth]{assets/20261130_185726.png}
+    \end{cimage}
+    \begin{multicols}{2}
+        \begin{itemize}
+            \item small number of messages;
+            \item limited concurrency;
+        \end{itemize}
+    \end{multicols}
+\end{note}
+% subsubsection Ring Solution (end)
+%
+\subsubsection{Dining Philosophers}\label{sub:mp_dining_philosophers} % (fold)
+Dining philosopher problem in a distributed environment:
+\begin{itemize}
+    \item each philosopher is running on a different network node;
+    \item forks (resources) can be distributed as well;
+\end{itemize}
+\begin{note}[General Problem]
+    Resolving conflicts between \hyperref[def:process]{Processes} in a \textbf{distributed system}
+\end{note}
+\paragraph{Centralized Solution}\label{par:mp_ph_centralized_solution} % (fold)
+Using a \textit{Waiter} \hyperref[def:process]{Process} acting as resource allocator responsible for a \hyperref[def:deadlock]{Deadlock} avoidance and fairness.
+\begin{cimage}
+    \includegraphics[width=.4\textwidth]{assets/20261130_191304.png}
+\end{cimage}
+\begin{codeblock}[bash]{}
+    chan getForks(int, int, chan);
+    chan releaseForks(int, int, chan);
+    process Waiter[i:0..N-1] {
+        List<Request> pending = ...;
+        boolean availForks[0..N-1] = {false, ...};
+        do receive getForks(fork1,fork2, ReplyChanID)
+            -> if availForks[fork1] && availForks[fork2]
+                availForks[fork1] = false;
+                availForks[fork2] = false;
+                send ReplyChanID(fork1, fork2)
+            else
+                pending.add(new Request(Reply, fork, fork2));
+            [] receive releaseForks(fork1, fork2)
+            ->
+                availForks[fork1] = true;
+                availForks[fork2] = true;
+                foreach Request r in pending
+                    if (availForks[r.fork1] && availForks[r.fork2])
+                        pending.remove(r);
+                        availForks[r.fork1] = true;
+                        availForks[r.fork2] = true;
+                        send req.ReplyChanID(req.fork1, req.fork2)
+        od
+    }
+\end{codeblock}
+\begin{codeblock}[bash]{Main}
+    process Philo[i:0..N-1, chan reply]{
+        int first = i;
+        int second = (i+1) % N;
+        loop {
+            think();
+            send getForks(first, second, reply)
+            receive reply(first, second)
+            eat();
+            send releaseForks(fork1, fork2)
+        }
+    }
+\end{codeblock}
+% paragraph Centralized Solution (end)
+%
+\paragraph{Distributed Solution}\label{par:mp_ph_distributed_solution} % (fold)
+Introducing a waiter managing each fork: a resource allocator for each fork.
+\begin{cimage}
+    \includegraphics[width=.4\textwidth]{assets/20261130_191812.png}
+\end{cimage}
+Adopting a proper coordination protocol between philosophers and waiters to avoid \hyperref[def:deadlock]{Deadlock}: resource hierarchy strategy.
+\begin{codeblock}[bash]{}
+    chan getFork[0..N-1];
+    chan getForkReply[0..N-1];
+    chan releaseFork[0..N-1];
+    chan releaseForkReply[0..N-1];
+
+    process Waiter[i:0..N-1] {
+        loop {
+            receive getFork[i]();
+            send getForkReply[i]();
+            receive releaseFork[i]();
+            send releaseForkReply[i]();
+        }
+    }
+\end{codeblock}
+\begin{codeblock}[bash]{Main}
+    process Philosopher[i:0..N-1] {
+        int first = i; second = (i+1) % N;
+        if (second < first){
+            first = second;
+            second = i;
+        }
+        loop {
+            think();
+            send getFork[first]()
+            receive getForkReply[first]()
+            send getFork[second]()
+            receive getForkReply[second]()
+            eat();
+            send releaseFork[first]()
+            receive releaseForkReply[first]()
+            send releaseFork[second]()
+            receive releaseForkReply[second]()
+        }
+    }
+\end{codeblock}
+% paragraph Distributed Solution (end)
+% subsubsection Dining Philosophers (end)
+% subsection Peer To Peer Interaction (end)
+% section Message Passing (end)
+%
+\section{Synchronous Message Passing}\label{sec:mp_synchronous_message_passing} % (fold)
+\hyperref[def:sync-comm]{Synchronous} semantics where \hyperref[def:send]{Send} is blocked until the message has been \hyperref[def:receive]{Received} on the \hyperref[def:channel]{Channel} (no need of buffers).
+\begin{ctable}{|l|l|}
+    \hline
+    \textbf{Sender} & \textbf{Receiver} \\
+    \hline
+    \texttt{...} & \texttt{...} \\
+    \texttt{p(i): send ch(msg)} & \texttt{q(j): receive ch(msg)} \\
+    \texttt{...} & \texttt{...} \\
+    \hline
+\end{ctable}
+\begin{note}
+    The communication is \textbf{atomic} inter-action: the data transfer on a \hyperref[def:channel]{Channel} \texttt{ch} takes place only when the control pointer of the \hyperref[def:send]{Sender} is on the \texttt{send} instruction on \texttt{ch} and the control pointer of the \hyperref[def:receive]{Receiver} is on the \texttt{receive} instruction of \texttt{ch}
+\end{note}
+\begin{remark}{}{}
+    Abstract syntax frequently used:
+    \begin{itemize}
+        \item for \texttt{send ch(msg)}: \texttt{ch ! msg};
+        \item for \texttt{receive ch(msg)}: \texttt{ch ? msg};
+    \end{itemize}
+\end{remark}
+\begin{example}{Producer Consumer Example}{}
+    \begin{ctable}{|l|l|}
+        \hline
+        \multicolumn{2}{|l|}{\texttt{chan ch(int)}} \\
+        \hline
+        \textbf{Producer} & \textbf{Consumer} \\
+        \hline
+        \texttt{x: integer} & \texttt{y: integer} \\
+         & \\
+        \texttt{loop forever:} & \texttt{loop forever:} \\
+        \texttt{p1: x $\leftarrow$ produce} & \texttt{q1: receive ch(y)} \\
+        \texttt{p2: send ch(x)} & \texttt{q2: consume(y)} \\
+        \hline
+    \end{ctable}
+    With the synchronous semantics the data transfer takes place only when:
+    \begin{itemize}
+        \item control pointer for \texttt{P = p2};
+        \item control pointer for \texttt{Q = q1};
+    \end{itemize}
+\end{example}
+%
+\subsection{Synchronous Communication in Go}\label{sub:mp_synchronous_communication_in_go} % (fold)
+In Go there are built-in concurrency primitives: light-weight \hyperref[def:process]{Processes}, called \textbf{goroutines}, \hyperref[def:channel]{Channels} and the \hyperref[sub:mp_selection_guarded_communication]{Select} statement.
+\begin{definition}{Rendez-Vous}{rendez-vous}
+    \textbf{Rendez-Vous} is an extended synchronization with the \hyperref[def:send]{Sender} waiting not only that the \hyperref[def:receive]{Receiver} would \hyperref[def:receive]{Receive} the request, but also the reply of the result.
+    \begin{note}
+        The name \textbf{Rendez-Vous} invokes the image of two people who chose a place to meet: the first one to arrive must wait for the arrival of the second
+    \end{note}
+\end{definition}
+There are two roles:
+\begin{itemize}
+    \item \textbf{calling \hyperref[def:process]{Processes}}, \hyperref[def:process]{Process} calling an \textit{entry} on an \textit{accepting} \hyperref[def:process]{Process}, needs to know the identify of the accepting \hyperref[def:process]{Process} and the name of the \textit{entry} (\textbf{call} primitive);
+    \item \textbf{accepting \hyperref[def:process]{Process}}, \hyperref[def:process]{Process} accepting requests on specific \textit{entries} and \hyperref[def:send]{Sending} results with a reply, need not know the identity of the \textit{calling} \hyperref[def:process]{Process} (\textbf{accept} primitive);
+\end{itemize}
+\begin{ctable}{|l|l|}
+    \hline
+    \textbf{Client} & \textbf{Server} \\
+    \hline
+    \texttt{integer params, result} & \texttt{integer p, r} \\
+     & \\
+    \texttt{p1: params $\leftarrow$ ...} & \texttt{q1: accept service(p, r)} \\
+    \texttt{p2: call server.service(params, result)} & \texttt{q2: <do the service with p>} \\
+    \texttt{p3: use(result)} & \texttt{qX: ...} \\
+    & \texttt{qN: r $\leftarrow$ <result>} \\
+    \hline
+\end{ctable}
+% subsection Synchronous Communication in Go (end)
+% section Synchronous Message Passing (end)
+%
+\section{Actors}\label{sec:mp_actors} % (fold)
+
+% section Actors (end)
+% chapter Message Passing Models (end)

@@ -1,5 +1,7 @@
 return {
     doi = { link = "https://doi.org/", desc = "Foo" },
+    deadlock = { cmd = "\\hyperref[def:deadlock]{Deadlock}", desc = "Deadlock" },
+    deadlocks = { cmd = "\\hyperref[def:deadlock]{Deadlocks}", desc = "Deadlocks" },
     proc = { cmd = "\\hyperref[def:process]{Process}", desc = "Process" },
     procs = { cmd = "\\hyperref[def:process]{Processes}", desc = "Processes" },
     monitor = { cmd = "\\hyperref[def:monitor]{Monitor}", desc = "Monitor" },
@@ -30,4 +32,14 @@ return {
     coroutines = { cmd = "\\hyperref[sub:rs_co_routines]{Coroutines}", desc = "Coroutines" },
     cps = { cmd = "\\hyperref[def:cps]{CPS}", desc = "CPS" },
     cps_full = { cmd = "\\hyperref[def:cps]{Continuation Passing Style}", desc = "Continuation Passing Style" },
+    channel = { cmd = "\\hyperref[def:channel]{Channel}", desc = "Channel" },
+    channels = { cmd = "\\hyperref[def:channel]{Channels}", desc = "Channels" },
+    send = { cmd = "\\hyperref[def:send]{Send}", desc = "Send" },
+    sends = { cmd = "\\hyperref[def:send]{Sends}", desc = "Sends" },
+    sender = { cmd = "\\hyperref[def:send]{Sender}", desc = "Sender" },
+    receive = { cmd = "\\hyperref[def:receive]{Receive}", desc = "Receive" },
+    receives = { cmd = "\\hyperref[def:receive]{Receives}", desc = "Receives" },
+    receiver = { cmd = "\\hyperref[def:receive]{Receiver}", desc = "Receiver" },
+    guard = { cmd = "\\hyperref[def:guard]{Guard}", desc = "Guard" },
+    guards = { cmd = "\\hyperref[def:guard]{Guards}", desc = "Guards" },
 }

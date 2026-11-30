@@ -228,6 +228,16 @@ return {
         end, { 1 }),
         t("}"),
     }),
+    s({ trig = "table", dscr = "Begin table environment", indet = true }, {
+        t("\\begin{ctable}{"),
+        i(1, ""),
+        t({ "}", fake_indent }),
+        f(function(_, snip)
+            return snip.env.TM_SELECTED_TEXT
+        end),
+        i(0),
+        t({ "", "\\end{ctable}" }),
+    }),
     -- quotes
     make_quote("quote", "quote", "Quote environment"),
     make_quote("note", "note", "Note environment"),
