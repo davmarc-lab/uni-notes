@@ -99,6 +99,12 @@ local function make_math_triple_operators(trig, cmd, desc)
     })
 end
 
+local function make_shortcut(trig, cmd, desc)
+    return s({ trig = trig, dscr = desc, indet = false }, {
+        t("\\" .. cmd .. " "),
+    })
+end
+
 return {
     -- ==== WRAPPERS ====
     make_wrappable("red", "red", "Red text \\red{}"),
@@ -281,9 +287,50 @@ return {
     }),
 
     -- LaTeX symbols
+    make_shortcut("cdot", "cdot", "Cdot Symbol \\cdot"),
+    make_shortcut("dots", "dots", "Dots Symbol \\dots"),
+    make_shortcut("times", "times", "Times Symbol \\times"),
+    make_shortcut("ts", "to^*", "To Star"),
+    make_shortcut("space", ",", "Small Space Symbol \\,"),
+    make_shortcut("tms", "times", "Times Symbol \\times"),
+    make_shortcut("sset", "subset", "Subset Symbol \\subset"),
+    make_shortcut("sseteq", "subseteq", "Subseteq Symbol \\subseteq"),
+    make_shortcut("models", "models", "Models Symbol \\models"),
+    make_shortcut("true", "top", "Top Symbol \\top"),
+    make_shortcut("false", "bot", "Bot Symbol \\bot"),
+    make_shortcut("in", "in", "In Symbol \\in"),
+    make_shortcut("neg", "neg", "Neg Symbol \\neg"),
+    make_shortcut("and", "land", "And Symbol \\and"),
+    make_shortcut("or", "lor", "Or Symbol \\or"),
+    make_shortcut("to", "to", "To Symbol \\to"),
+    make_shortcut("mapsto", "mapsto", "Mapsto Symbol \\mapsto"),
+    make_shortcut("iff", "iff", "Iff Symbol \\iff"),
+    make_shortcut("equiv", "equiv", "Equiv Symbol \\equiv"),
+    make_shortcut("deduction", "vdash", "Vdash Symbol \\vdash"),
+    make_shortcut("quad", "quad", "Quad Symbol \\quad"),
+    s({ trig = "pair", dscr = "Pair (1, 2)", indet = false }, {
+        t("\\pair{"),
+        i(1),
+        t("}{"),
+        i(2),
+        t("}"),
+        i(0),
+    }),
+    s({ trig = "lower", dscr = "Lower", indet = false }, {
+        t("_{"),
+        i(1),
+        t("}"),
+    }),
+    s({ trig = "higher", dscr = "Higher", indet = false }, {
+        t("^{"),
+        i(1),
+        t("}"),
+    }),
+    make_wrappable("cal", "mathcal", "Mathcal \\mathcal"),
     make_wrappable("pt", "pt", "Left Right Round Brackets"),
     make_wrappable("ps", "ps", "Left Right Square Brackets"),
     make_wrappable("pg", "pg", "Left Right Curly Brackets"),
+    make_wrappable("angle", "ag", "Left Right Angles"),
     s({ trig = "dfrac", dscr = "Display Fraction \\displaystyle\\frac", indet = false }, {
         t("\\dfrac{"),
         i(1, "1"),
@@ -299,12 +346,6 @@ return {
         i(2, "2"),
         t("}"),
         i(0),
-    }),
-    s({ trig = "cdot", dscr = "Central Dot \\cdot", indet = false }, {
-        t("\\cdot "),
-    }),
-    s({ trig = "ts", dscr = "To Star", indet = false }, {
-        t("\\to^*"),
     }),
     s({ trig = "drt", dscr = "Derivative Grammar", indet = false }, {
         t("\\overset{*}{\\implies}"),
@@ -352,6 +393,14 @@ return {
         t("\\overset{"),
         i(1),
         t("}{"),
+        i(2),
+        t("}"),
+        i(0),
+    }),
+    s({ trig = "modus", dscr = "Modus Ponens", indet = false }, {
+        t("\\dfrac{\\vdash "),
+        i(1),
+        t("}{\\vdash "),
         i(2),
         t("}"),
         i(0),

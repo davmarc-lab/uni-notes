@@ -558,8 +558,21 @@ The algorithm proceeds exactly as the \hyperref[sub:in_forward_algorithm]{Forwar
 \begin{note}
     It is easy to see that the \textbf{normalizing divisor} applied for the $i$-th cell (the sum of the state probabilities of the $i$-th cell) turns out to be $\ba[]{o_i}{\vc{o_1}{o_{i-1}}}$
 \end{note}
-\begin{critical}[MANCANO 2 SLIDES KEEP IT UP]
-\end{critical}
+\begin{outerproof}{}{}
+    By applying such a \textbf{normalizing divisor} to the probabilities obtained, with the same procedure we saw for the \hyperref[sub:in_forward_algorithm]{Forward Algorithm}, from those of cell $i-1$:
+    \[
+        \ba[]{Categ'}{\vc{o_1}{o_{\dec i}}} = \frac{Forward(\vc{o_1}{o_{\dec i}},\,Categ')}{P(\vc{o_1}{o_{\dec i}})}
+    \]
+    with $Categ'$ predecessor we obtain the probabilities:
+    \[
+        \ba[]{Categ}{\vc{o_1}{o_i}} = \frac{Forward(\vc{o_1}{o_i},\,Categ)}{P(\vc{o_1}{o_i})}
+    \]
+\end{outerproof}
+\begin{note}
+    The term \textbf{filtering} indeed refers to \textbf{preserving only the essential} probabilistic information about the past, numerically stable version of the \hyperref[sub:in_forward_algorithm]{Forward Algorithm}.
+    We can also compute $P(w)$ by \red{multiplying normalizing divisors} of all intermediate steps.
+\end{note}
+We can also use the \textbf{Normalized Forward Algorithm} to predict the probability of a state $Categ$ at step $i+1$ after step $i$ is completed, before considering $o_{i+1}$ observations, i.e. probability that tomorrow will be \textbf{Sunny} or \textbf{Rainy}.
 % subsubsection Normalized Forward Algorithm (end)
 % subsection Forward Algorithm (end)
 % section HMM Inference Algorithm (end)

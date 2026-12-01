@@ -1,0 +1,312 @@
+\chapter{Basic Logic}\label{chap:lo_basic_logic} % (fold)
+\section{Introduction}\label{sec:lo_introduction} % (fold)
+Logic is a foundational theory built on top of set theory, it can itself be used to define set theory.
+A logic express propositions and relations between them, in computer science provides a language for expressing properties of interest of a system, also providing a way to enact these properties in the system.
+%
+\subsection{Basic Elements of a Logic}\label{sub:lo_basic_elements_of_a_logic} % (fold)
+Given a set of admissible formulas $\mathcal F = \pg{\phi_0, \phi_1, \dots}$, typically defined by a \hyperref[def:cfg]{Context Free Grammar}.
+Logic semantic is defined by two elements $\ag{\pair{\mathcal{M}}{\models}}$, where:
+\begin{itemize}
+    \item $\mathcal{M}$ is a set of \textbf{models} $\pt{M \in \mathcal{M}}$;
+    \item $\models\,\subset \mathcal{M}\times \mathcal{F}$ is the \textbf{satisfaction} relation;
+\end{itemize}
+\begin{note}[Terminology and Notation]
+    $M \models \phi$ means: the model $M$ \textit{satisfies} formula $\phi$;
+\end{note}
+% subsection Basic Elements of a Logic (end)
+% section Introduction (end)
+%
+\section{Propositional Logic}\label{sec:lo_propositional_logic} % (fold)
+\begin{definition}{Formula}{formula}
+    Given a finite set of propositional symbols $\pt{P = \pg{p,\,q,\,r,\,\dots}}$, a formula can be:
+    \begin{multicols}{2}
+        \begin{itemize}
+            \item $\top$ true constant;
+            \item $\bot$ false constant;
+            \item a propositional symbol $p \in P$;
+            \item of the kind $\neg \,\phi$, informal meaning of not $\phi$;
+            \item of the kind $\phi \lor\phi'$, informal meaning of $\phi$ or $\phi'$;
+            \item of the kind $\phi \land\phi'$, informal meaning of $\phi$ and $\phi'$;
+            \item of the kind $\phi \to \phi'$, informal meaning of $\phi$ implies $\phi'$;
+        \end{itemize}
+    \end{multicols}
+    \begin{critical}
+        Nothing else can be a formula $\phi$
+    \end{critical}
+\end{definition}
+More formally, using \hyperref[def:cfg]{CFG}:
+\[
+    \phi ::= p |\top|\bot|\neg \,\phi|\phi \land\phi|\phi \lor\phi|\phi \to\phi
+\]
+where $p$ is a proposition symbol $\pt{p \in P = \pg{p,\,q,\,r,\,\dots}}$.
+\begin{example}{}{}
+    For example:
+    \[
+        p \land \pt{q \lor r } \to \neg \,p
+    \]
+\end{example}
+\begin{definition}{Model}{lo-model}
+    A \textbf{model} $M$ is a function:
+    \[
+        M:P \mapsto \pg{\pair{F}{T}}
+    \]
+    \begin{note}
+        It associates a boolean value to each preposition
+    \end{note}
+\end{definition}
+\begin{example}{}{}
+    Truth tables for logical connectivities:
+    \begin{ctable}{c|c|c}
+        $\phi$ & $\psi$ & $\phi \land \psi$ \\
+        \hline
+        $T$ & $T$ & $T$ \\
+        $T$ & $F$ & $F$ \\
+        $F$ & $T$ & $F$ \\
+        $F$ & $F$ & $F$ \\
+    \end{ctable}
+    \begin{ctable}{c|c|c}
+        $\phi$ & $\psi$ & $\phi \lor \psi$ \\
+        \hline
+        $T$ & $T$ & $T$ \\
+        $T$ & $F$ & $T$ \\
+        $F$ & $T$ & $T$ \\
+        $F$ & $F$ & $F$ \\
+    \end{ctable}
+    \begin{ctable}{c|c|c}
+        $\phi$ & $\psi$ & $\phi \to \psi$ \\
+        \hline
+        $T$ & $T$ & $T$ \\
+        $T$ & $F$ & $F$ \\
+        $F$ & $T$ & $T$ \\
+        $F$ & $F$ & $T$ \\
+    \end{ctable}
+    % LTeX: enabled=false
+    \begin{note}
+        Se la premessa è falsa o la conseguenza è vera allora l'implicazione è vera.
+        \emptyln{}
+        Se la premessa è falsa allora l'implicazione è sempre vera
+        \begin{tip}[Pensa ai numeri primi]
+        \end{tip}
+    \end{note}
+    % LTeX: enabled=true
+    \begin{ctable}{c|c}
+        $\phi$ & $\neg \,\phi$ \\
+        \hline
+        $T$ & $F$ \\
+        $F$ & $T$ \\
+    \end{ctable}
+\end{example}
+\begin{definition}{Satisfaction}{satisf-rel}
+    Definition of \textbf{satisfaction relation} $M \models\phi$:
+    \begin{itemize}
+        \item $M \models p \iff M(p) = T$;
+        \item $M \models \top$;
+        \item $M \models \bot$ does not hold (written $M\not \models \bot$);
+        \item $M \models \neg \,\phi \iff\,\text{not } M \models\phi$, i.e. $M\not \models\phi$;
+        \item $M \models \phi \land \phi' \iff M \models\phi \text{ and } M \models\phi'$;
+        \item $M \models \phi \lor \phi' \iff M \models\phi \text{ or } M \models\phi'$;
+        \item $M \models \phi \to \phi' \iff M \models\phi \text{ implies } M \models\phi'$;
+    \end{itemize}
+    \begin{note}
+        This is the application of \textit{truth tables} for ``not'', ``and'', ``or'', ``implies''
+    \end{note}
+\end{definition}
+\begin{note}[Scope of Propositional Logic]
+    It is the basic logic upon which all others are built, also it is the framework were standard concepts are formally defined: (true, false, or, and, ...)
+\end{note}
+%
+\subsection{General Concepts}\label{sub:lo_general_concepts} % (fold)
+\begin{definition}{Logical Consequence}{logical-consequence}
+    A \hyperref[def:formula]{Formula} $\phi$ is \textbf{logical consequence} of $\vc{\phi_1}{\phi_n}$ if, for any $M$, when $M \models \vc{\phi_1}{\phi_n}$ then also ($to$ = \textbf{implication}) $M \models\phi$.
+    \begin{note}[Notation]
+        This can be expressed by $\vc{\phi_1}{\phi_n} \models \phi$
+        \begin{tip}[Very Important]
+            \[
+                M \models\vc{\phi_1}{\phi_n} \to M\models\phi
+            \]
+            $M \models\vc{\phi_1}{\phi_n}$ is \textbf{always} false, so $M \models\phi$ is \textbf{always} true
+        \end{tip}
+    \end{note}
+\end{definition}
+\begin{note}
+    $\vc{\phi_1}{\phi_n}\models\phi$ if and only if $\models \pt{\phi_1 \land \dots \land\phi_n}\to\phi$
+\end{note}
+\begin{example}{}{}
+    Given the formulas $p$ and $q$:
+    \begin{ceq}
+        p,q \models p \land q, \,p \lor q \\
+        p \land q \models p \lor q
+    \end{ceq}
+\end{example}
+\begin{definition}{Tautology}{tautology}
+    A formula $\phi$ that is \hyperref[def:logical-consequence]{Logical Consequence} of no \hyperref[def:formula]{Formula}, i.e. it is always \textbf{true} in any model, is called a \textbf{tautology}.
+    \begin{note}[Notation]
+        $\models \phi$ means that $\phi$ is \textbf{valid}.
+    \end{note}
+\end{definition}
+\begin{example}{}{}
+    \[
+        \models \top,\,\neg \,\bot,\,p \to p,\,p \lor \neg \,p
+    \]
+\end{example}
+\begin{definition}{Logical Equivalence}{logical-equiv}
+    Given two \hyperref[def:formula]{Formulas} $\phi$ and $\phi'$, they are \textbf{logically equivalent}, written as $\phi\equiv\phi'$ if $\phi \models\phi'$ and $\phi' \models\phi$.
+\end{definition}
+\begin{example}{}{}
+    De Morgan Law:
+    \begin{ceq}
+        \neg \pt{p \lor q} \equiv \pt{\neg p} \land \pt{\neg q} \\
+        p \to q \equiv \pt{\neg p} \lor q \equiv \pt{\neg q} to \pt{\neg p}
+    \end{ceq}
+\end{example}
+\begin{note}
+    $\phi\equiv\phi'$ if and only if $\models \pt{\phi \to\phi'}\land \pt{\phi' \to\phi}$
+    \begin{tip}
+        Sometimes the operator $\leftrightarrow$ is added to mean \hyperref[def:logical-equiv]{LE} $\pt{\dots \models \phi \leftrightarrow \phi'}$
+    \end{tip}
+\end{note}
+\begin{definition}{Satisfiability}{satisfiability}
+    A \hyperref[def:formula]{Formula} $\phi$ is \textbf{satisfiable} if $M \models\phi$ for some $M$
+\end{definition}
+\begin{example}{}{}
+    \begin{itemize}
+        \item $\top,\, p,\,p \lor q$ are \textbf{satisfiable};
+        \item $\neg \top,\, \bot,\, p \land \neg p$ are \textbf{not satisfiable};
+    \end{itemize}
+\end{example}
+\begin{note}
+    $\phi$ is \hyperref[def:tautology]{Valid} if and only if $\neg\phi$ is not \hyperref[def:satisfiability]{Satisfiable}
+\end{note}
+%
+\subsubsection{Simplified Propositional Logic}\label{sub:lo_simplified_propositional_logic} % (fold)
+All operators can be defined in terms of $\neg$ and $\to$ only:
+\[
+    \begin{aligned}
+        \top &\equiv p \to p \\
+        \bot &\equiv \neg\pt{p \to p} \\
+        \phi \lor \phi' &\equiv \pt{\neg\phi}\to\phi' \\
+        \phi \land \phi' &\equiv \neg \pt{\phi \to \neg\phi'} \\
+    \end{aligned}
+\]
+\begin{note}
+    \[
+        \phi ::= p|\neg\phi|\phi \to\phi
+    \]
+    or
+    \[
+        \phi ::= p|\bot|\phi \to\phi
+    \]
+\end{note}
+\begin{example}{Problem with Validity}{}
+    Given a logic $\ag{\pair{\mathcal{F}}{\models}}$:
+    \begin{itemize}
+        \item suppose we want to check whether $\phi \in \mathcal{F}$ is valid, that is $\models \phi$;
+        \item suppose the definition of relation $\models$ does not suggest an effective way of computing it, only for other Logics that are not Propositional Logic;
+    \end{itemize}
+    We may need a procedure to check validity, e.g., using a mechanism resembling simplification of mathematical expressions (a \textit{calculus}) or theorem providing in mathematics.
+    \emptyln{}
+    Suppose we want to check:
+    \[
+        \models \neg \pt{\pt{a \land b \land c \land d \land e} \to c} \to \pt{f \lor g \lor h \lor i}
+    \]
+    It amounts to build a tableau of $2^9 = 512$ rows (it could be worse).
+    \emptyln{}
+    A more efficient technique is to turn the \hyperref[def:formula]{Formula} into \hyperref[def:cnf]{CNF}:
+    \begin{itemize}
+        \item a conjunction ($\land $) of clauses;
+        \item a clause is a disjunction ($\lor $) of literals;
+        \item a literal is a (positive literal) or $\neg \, a$ (negative literal) for some $a$;
+    \end{itemize}
+    We just check that each clause contains a pair of opposite literals.
+\end{example}
+% subsubsection Simplified Propositional Logic (end)
+% subsection General Concepts (end)
+% section Propositional Logic (end)
+%
+\section{Deduction Systems}\label{sec:lo_deduction_systems} % (fold)
+Validity can be \textbf{deduced} by the following proof-like reasoning:
+\begin{itemize}
+    \item $\pt{a \land b \land c \land d \land e}\to c$ is true since on left we have a conjunction including the implied formula;
+    \item $\neg \pt{\pt{a \land b \land c \land d \land e}\to c}$ is false: a false formula implies any formula;
+\end{itemize}
+\begin{tip}
+    We used axioms: $\phi \land \phi' \to \phi$, $\neg \neg \top $ and $\bot \to \phi$
+\end{tip}
+\begin{definition}{Deduction}{deduction}
+    A \textbf{deduction} relation $\vdash $ is introduced: $\vc{\phi_1}{\phi_n}\vdash \phi$ means $\phi$ \textbf{can be deduced} from $\vc{\phi_1}{\phi_n}$.
+    In particular $\vdash \phi$ means $\phi$ \textbf{can be deduced} from no \hyperref[def:formula]{Formula}.
+\end{definition}
+\begin{note}
+    $\models $ is called \textbf{semantic entailment}, $\vdash $ is called \textbf{syntactic entailment}
+\end{note}
+\begin{axiom}{Defining a deduction system}{}
+    While relation $\models $ can be defined in any mathematical way, the relation $\vdash $ is always defined constructively, by \textbf{axioms} and \textbf{rules}:
+    \begin{itemize}
+        \item form of axioms: $\vdash \phi$;
+        \item form or rules: $\dfrac{\vdash \phi_1 \dots \vdash \phi_n}{\vdash \phi}$
+            \begin{note}
+                $\phi$ holds if all predictions $\vc{\phi_1}{\phi_n}$ hold too.
+            \end{note}
+    \end{itemize}
+    Where $\phi,\, \phi_1,\, $ are \hyperref[def:formula]{Formulas} or \hyperref[def:formula]{Formula} schemas (\hyperref[def:formula]{Formulas} with variables, that can be substituted by any \hyperref[def:formula]{Formula}).
+\end{axiom}
+%
+\subsection{Hilbert Deduction System}\label{sub:lo_hilbert_deduction_system} % (fold)
+Minimal syntax, $\phi ::= p|\neg \phi|\phi \to \phi$, with axioms:
+\begin{itemize}
+    \item $\vdash \alpha \to \pt{\beta \to \alpha}$;
+    \item $\vdash \pt{\alpha \to \pt{\beta \to \gamma}}\to \pt{\pt{\alpha \to \beta}\to \pt{\alpha \to \gamma}}$;
+    \item $\vdash \pt{\neg \alpha \to \neg \beta}\to \pt{\beta \to \alpha}$;
+\end{itemize}
+With the rule instead:
+\[
+    \dfrac{\vdash \alpha \quad \vdash \alpha \to \beta}{\vdash \beta}
+\]\captionof*{figure}{(Modus Ponens)}
+\begin{note}
+    Parenthesis are not part of the languages, they are just a way to group sub-expressions
+\end{note}
+\begin{remark}{Derivation of a Deduction}{}
+    Proving $\vc{\phi_1}{\phi_n} \vdash \phi$ is done by proving $\frac{\vdash \phi_1 \dots \vdash \phi_n}{\vdash \phi}$, that is by deriving $\vdash \phi$ under the assumptions $\vdash \phi_1 \dots \vdash \phi_n$.
+    \[
+        \begin{aligned}
+            &\text{A1 } \vdash \alpha \to \pt{\beta \to \alpha} \\
+            &\text{A2 } \vdash \pt{\alpha \to \pt{\beta \to \gamma}}\to \pt{\pt{\alpha \to \beta}\to \pt{\alpha \to \gamma}} \\
+            &\text{A3 } \vdash \pt{\neg \alpha \to \neg \beta}\to \pt{\beta \to \alpha} \\
+            &\text{MP } \dfrac{\vdash \alpha \quad \vdash \alpha \to \beta}{\vdash \beta}
+        \end{aligned}
+    \]
+    \begin{outerproof}{}{}
+        We prove that $\alpha \to \gamma,\, \gamma \to \beta \vdash \alpha \to \beta$  is $\frac{\vdash \alpha \to \gamma \quad \vdash \gamma \to \beta}{\vdash \alpha \to \beta}$.
+        \begin{center}
+            \scalebox{0.6}{
+                $
+                \text{[MP] } \dfrac{\vdash \alpha \to \gamma \text{ [MP] }
+                    \dfrac{\text{ [MP] }
+                        \dfrac{\vdash \gamma \to \beta \text{ [A1] } 
+                            \dfrac{\text{---}}{\vdash \pt{\gamma \to \beta}\to \pt{\alpha \to \pt{\gamma \to \beta}}}
+                        }{\vdash \alpha \to \pt{\gamma \to \beta}}
+                        \text{ [A2] } \dfrac{\text{---}}{\vdash \pt{\alpha \to \pt{\gamma \to \beta}} \to \pt{\pt{\alpha \to \gamma}\to \pt{\alpha \to \beta}}}
+                    }{\vdash \pt{\alpha \to \gamma} \to \pt{\alpha \to \beta}}
+                }{\vdash \alpha \to \beta}
+                $
+            }
+        \end{center}
+    \end{outerproof}
+\end{remark}
+\begin{note}[Soundness of Hilbert Deduction System]
+    If $\vc{\phi_1}{\phi_n} \vdash \phi$ then $\vc{\phi_1}{\phi_n} \models \phi$: derived deductions are indeed logical consequences
+\end{note}
+\begin{note}[Completeness of Hilbert Deduction System]
+    If $\vc{\phi_1}{\phi_n} \models \phi$ then $\vc{\phi_1}{\phi_n} \vdash \phi$: all deductions that are \hyperref[def:logical-consequence]{Logical Consequences} can be derived
+\end{note}
+%
+\subsubsection{Decidability of Hilbert Deduction System}\label{sub:lo_decidability_of_hilbert_deduction_system} % (fold)
+
+% subsubsection Decidability of Hilbert Deduction System (end)
+% subsection Hilbert Deduction System (end)
+% section Deduction Systems (end)
+%
+\section{Predicate Logic}\label{sec:lo_predicate_logic} % (fold)
+
+% section Predicate Logic (end)
+% chapter Basic Logic (end)

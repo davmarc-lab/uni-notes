@@ -24,4 +24,6 @@ return {
     mcs = { cmd = "\\hyperref[def:markov-chain]{MCs}", desc = "Markov Chains" },
     syntax_tree = { cmd = "\\hyperref[def:pg-syntax-tree]{Syntax Tree}", desc = "Syntax Tree" },
     syntax_trees = { cmd = "\\hyperref[def:pg-syntax-tree]{Syntax Trees}", desc = "Syntax Trees" },
+    formula = { cmd = "\\hyperref[def:formula]{Formula}", desc = "Formula" },
+    formulas = { cmd = "\\hyperref[def:formula]{Formulas}", desc = "Formulas" },
 }
