@@ -128,6 +128,12 @@ return {
         t({ "", "\\task " }),
         i(0),
     }),
+    s({ trig = "bitem", dscr = "Bold Item new line", indent = true }, {
+        t({ "", "\\item \\textbf{" }),
+        i(1),
+        t("}"),
+        i(0),
+    }),
     s({ trig = "ditem", dscr = "Description Item new line", indent = true }, {
         t({ "", "\\item[" }),
         i(1),

@@ -651,6 +651,198 @@ There are two roles:
 % section Synchronous Message Passing (end)
 %
 \section{Actors}\label{sec:mp_actors} % (fold)
-
+The \textbf{Actor Model} is a mathematical theory that treats ``Actors'' as the universal primitives of concurrent digital computation.
+\emptyln{}
+\textbf{Asynchronous \hyperref[sec:mp_message_passing]{Message Passing}} among autonomous purely reactive objects called actors.
+Everything is an \textbf{actor} with a unique identifier and a unique mailbox where messages are enqueued: every interaction takes place as async \hyperref[sec:mp_message_passing]{Message Passing}.
+\begin{quote}
+    Everything, including traditional control structures, can be modeled as patterns of messages among actors
+\end{quote}
+\begin{note}[Actors vs Autonomous Reactive Objects]
+    Actor abstraction has computational entities \textbf{encapsulating} a state, behaviour and a \textbf{logical control flow}, classic objects in modern OOP do not encapsulate control flow.
+    Actors do not necessarily own a physical thread of control: i.e. you can have a system of $N$ actors running on a machine using $M$ cores/threads.
+\end{note}
+%
+\subsection{Actors Basic Primitives}\label{sub:mp_actors_basic_primitives} % (fold)
+Only three primitives, \textbf{actions}, to compose an actor behaviour:
+\begin{description}
+    \item[send] Asynchronously sending a message to a specified actor: it is to \hyperref[def:conc-prog]{Concurrent Programming} what procedure invocation is to sequential programming.
+    \item[create] Create an actor with the specified behaviour: it is to \hyperref[def:conc-prog]{Concurrent Programming} what procedure abstraction is to sequential programming.
+    \item[become] Specify a new behaviour (\textbf{local state}) to be used by actor to respond to the next message it processed: gives actors a \textbf{history-sensitive} behaviour necessary for shared, mutable data objects.
+\end{description}
+\begin{note}
+    An actor can only communicate with actors to which it is connected.
+    \\
+    \textbf{Connected} means the actor knows their identifiers which can be exchanged in messages.
+\end{note}
+\begin{cimage}
+    \includegraphics[width=.6\textwidth]{assets/20261201_105119.png}
+    \caption{Actors abstract view}\label{fig:20261201_105119}
+\end{cimage}
+Key aspects of the semantics defining the actor behaviour:
+\begin{itemize}
+    \item \textbf{pure reactive behaviour}, an actor works only when receiving a message, no message means blocked;
+    \item \textbf{state encapsulation}, an actor cannot directly access to the inner state of other actors;
+    \item \textbf{macro-step semantics} (run-to-completion), once received a message, the corresponding computation is executed completely before serving another message;
+    \item \textbf{fairness in message delivering and processing}, a message sent to an actor is eventually delivered to its destination and processed by the actor;
+    \item \textbf{location transparency}, to send a message to an actor we don't need to know its location, \textbf{just its identity};
+\end{itemize}
+\begin{remark}{About Messagges}{}
+    In the basic model, messages \textbf{sent} by a send are \red{eventually delivered} to the target actor, but no assumption can be done on \textit{how long} it will take.
+    No assumption can be done on the order with which messages are received by the target actor, even when the two sends are done bye the same sender actor in sequence.
+    \begin{note}
+        Every kind of ordering, as well as synch and coordinated behaviour, must be achieved by means of \textit{pattern of message exchanges}.
+    \end{note}
+\end{remark}
+% subsection Actors Basic Primitives (end)
+%
+\subsection{Encapsulated Event Loop and Implicit Receive}\label{sub:mp_encapsulated_event_loop_and_implicit_receive} % (fold)
+Actor behaviour governed by a \textbf{message-loop} (\hyperref[sec:rs_event_loop]{Event Loop}).
+\begin{codeblock}[bash]{}
+    loop {
+        msg = waitForMsg()
+        handler = selectHandler(msg)
+        execute(handler)
+    }
+\end{codeblock}
+The actor behaviour is defined by the handlers (its body), each handler is a sequence of actions modifying the inner state of the actor and possibly sending messages and creating other actors.
+\begin{warning}
+    Actors explicit the control architecture embedding the loop out of programmer's code
+\end{warning}
+Macro-step semantics:
+\begin{itemize}
+    \item a handler is executed completely before receiving the next message;
+    \item handlers should have a \textbf{non-blocking} behaviour, the only \textit{blocking} point is managed by the \hyperref[sec:rs_event_loop]{Event Loop};
+\end{itemize}
+\begin{note}[Same semantics of {\hyperref[sec:rs_event_driven_programming]{Event-Driven}} architectures]
+\end{note}
+\begin{example}{Taste of Actors in Actor-Foundry}{}
+    \begin{codeblock}[java]{}
+    public class PingActor extends Actor {
+        ActorName otherPinger;
+        @message
+        public void start(ActorName other) {
+            otherPinger = other;
+            send(otherPinger, "ping", self(), Id.stamp() + "called from " + self());
+        }
+        @message
+        public void ping(ActorName caller, String msg) {
+            send(stdout, "println", Id.stamp() + "Received ping (" + msg +") from " + caller);
+            send(caller, "alive", Id.stamp() + self().toString() + " is alive");
+        }
+        @message
+        public void alive(String reply) {
+            send(stdout, "println", Id.stamp() + "Received " + reply + " from pinged actor");
+        }
+    }
+    \end{codeblock}
+    \begin{codeblock}[java]{}
+    public class PingBoot extends Actor {
+        @message
+        public void boot() throws RemoteCodeException {
+            ActorName pinger1 = null;
+            ActorName pinger2 = null;
+            pinger1 = create(osl.examples.ping.PingActor.class);
+            pinger2 = create(osl.examples.ping.PingActor.class);
+            send(pinger1, "start", pinger2);
+        }
+    }
+    \end{codeblock}
+\end{example}
+\begin{remark}{Consequences of its semantics}{}
+    Avoids \hyperref[def:race-cond]{Race Conditions} and simplifies reasoning about program, \textbf{but} it strongly complicates programming: \textbf{asynchronous spaghetti} problem.
+\end{remark}
+\subsubsection{Asynchronous Spaghetti Problem}\label{sub:mp_asynchronous_spaghetti_problem} % (fold)
+Problem affecting more generally modern \hyperref[sec:rs_event_driven_programming]{Event-Driven Architectures} based on \hyperref[sub:rs_callback_execution_model]{Callbacks} and \hyperref[sec:rs_event_loop]{Event Loops}.
+The application logic is broken in an unstructured set of handlers or callbacks, each reacting to some event.
+\begin{example}{}{}
+    Actor program to evaluate the expression $\sin x \times \cos y$ exploiting multiple actors: $x$ and $y$ are known to one initial actor, and we have $\sin$ actor and $\cos$ actor.
+    \begin{note}[Proposed Solution]
+        \hyperref[def:promises]{Promises} and  \hyperref[def:promises]{Promise} pipelines
+    \end{note}
+\end{example}
+% subsubsection Asynchronous Spaghetti Problem (end)
+% subsection Encapsulated Event Loop and Implicit Receive (end)
+%
+\subsection{Synchronization and Message Ordering}\label{sub:mp_synchronization_and_message_ordering} % (fold)
+Synchronization in actors is achieved through communication; two commonly used communication patterns:
+\begin{itemize}
+    \item \textbf{\ac{rpc}-like messaging}, sending a request and waiting the reply before proceedings;
+    \item \textbf{local synchronization constrains}, selecting when (\hyperref[def:guard]{Guards}) receiving messages;
+\end{itemize}
+Languages constructs are typically provided to actor programmers to specify such patterns: such languages constructs are definable any way in terms of \hyperref[sub:mp_actors_basic_primitives]{Primitives Actor Constructs}, but providing them as first-class linguistic objects simplifies programming.
+%
+\subsubsection{RPC-like Messaging}\label{sub:mp_rpc_like_messaging} % (fold)
+Can be implemented as a protocol:
+\begin{multicols}{2}
+    \begin{itemize}
+        \item the client actor sends a request;
+        \item the client then checks incoming messages;
+        \item if the incoming message corresponds to the reply to its request, the client takes the appropriate action;
+        \item if an incoming message does not correspond to the reply to its request, the message must be handled;
+        \item the client continues to check messages for the reply;
+    \end{itemize}
+    \begin{note}
+        \texttt{call} primitive in \textbf{ActorFoundry}
+    \end{note}
+\end{multicols}
+% subsubsection RPC-like Messaging (end)
+%
+\subsubsection{Message Ordering Problem}\label{sub:mp_message_ordering_problem} % (fold)
+In \hyperref[def:async-comm]{Asynchronous Communication} the number of possible orderings in which messages may arrive is exponential in the number of messages that are ``pending'' at any time.
+\emptyln{}
+A sender may be unaware of the state of the actor receiver of the message, meaning the recipient may not be in a state where it can process the message it is receiving.
+The need for such orderings leads to considerable \textbf{complexity} in \hyperref[def:conc-program]{Concurrent Program}, often introducing bugs or inefficiencies due to suboptimal implementation strategies.
+% subsubsection Message Ordering Problem (end)
+%
+\subsubsection{Local Synchronization Constraints}\label{sub:mp_local_synchronization_constraints} % (fold)
+If pending messages are buffered explicitly inside the body of an actor, the code specifying the functionality of the actor is mixed with the logic determining the order in which the actor processes the messages.
+\begin{warning}
+    Such mixing violates the software \textbf{principle of separation} of concerns
+\end{warning}
+Researchers have proposed various constructs to enable programmers to specify the correct orderings in a modular and abstract way, specifically as logical formulae (\textbf{predicates}) over the state of an actor and the type of messages.
+\begin{note}
+    Many actor languages and frameworks provide such constructs, like in \textbf{ActorFoundry}
+\end{note}
+\begin{example}{LSC in actod Foundry}{}
+    Enabling/disabling condition specified for handlers by means of annotations.
+    \begin{codeblock}[java]{}
+    @Disable(messageName = "put")
+    public Boolean disablePut(Integer x) {
+        if (bufferReady) 
+            return (tail == bufferSize);
+        else 
+            return true;
+    }
+    \end{codeblock}
+    \begin{cimage}
+        \includegraphics[width=.6\textwidth]{assets/20261201_124030.png}
+    \end{cimage}
+    In this code, the constraint returns true if the put message cannot be processed in the actor's current state.
+    At runtime, a message is processed if it is not disable, i.e. no constraint return true for the message.
+    A disabled message is placed in a queue called \textbf{save queue} for later processing.
+\end{example}
+% subsubsection Local Synchronization Constraints (end)
+%
+\subsubsection{Future}\label{sub:mp_future} % (fold)
+Generally speaking, \textbf{future} refer to objects that act as a proxy for a result that is initially unknown because the computation of its value is yet incomplete.
+\begin{note}
+    Settings the value of a future is also called \textbf{resolving}, fulfilling or binding it
+    \begin{tip}
+        \hyperref[def:promises]{Promise} is the mechanism which sets the future
+    \end{tip}
+\end{note}
+In the \textbf{actor model}, a future is represented by an actor, featuring three states:
+\begin{itemize}
+    \item initially, the future has no value and no customers waiting for the value;
+    \item if customers arrive to read the value, they are enqueued until the value is available;
+    \item when the value is available, any waiting customers are notified, and any subsequent;
+\end{itemize}
+\begin{note}
+    The identifier of the future actor is released immediately to a customer, once set, the value of a future never changes
+\end{note}
+Mechanism used to implement synchronous forms of communication using async message passing maximizing \hyperref[def:concurrency]{Concurrency}: the \textbf{future} can be passed to other actors, which may send message to it, \red{before} it is \textbf{resolved}.
+% subsubsection Future (end)
+% subsection Synchronization and Message Ordering (end)
 % section Actors (end)
 % chapter Message Passing Models (end)
