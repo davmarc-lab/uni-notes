@@ -299,7 +299,7 @@ return {
     make_shortcut("true", "top", "Top Symbol \\top"),
     make_shortcut("false", "bot", "Bot Symbol \\bot"),
     make_shortcut("in", "in", "In Symbol \\in"),
-    make_shortcut("neg", "neg", "Neg Symbol \\neg"),
+    make_shortcut("neg", "neg\\,", "Neg Symbol \\neg"),
     make_shortcut("and", "land", "And Symbol \\and"),
     make_shortcut("or", "lor", "Or Symbol \\or"),
     make_shortcut("to", "to", "To Symbol \\to"),
@@ -308,6 +308,8 @@ return {
     make_shortcut("equiv", "equiv", "Equiv Symbol \\equiv"),
     make_shortcut("deduction", "vdash", "Vdash Symbol \\vdash"),
     make_shortcut("quad", "quad", "Quad Symbol \\quad"),
+    make_shortcut("forall", "forall\\,", "For all Symbol \\forall"),
+    make_shortcut("exists", "exists\\,", "Exists Symbol \\exists"),
     s({ trig = "pair", dscr = "Pair (1, 2)", indet = false }, {
         t("\\pair{"),
         i(1),

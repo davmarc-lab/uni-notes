@@ -265,7 +265,7 @@ With the rule instead:
 \begin{note}
     Parenthesis are not part of the languages, they are just a way to group sub-expressions
 \end{note}
-\begin{remark}{Derivation of a Deduction}{}
+\begin{remark}{Derivation of a Deduction}{ded-derivation}
     Proving $\vc{\phi_1}{\phi_n} \vdash \phi$ is done by proving $\frac{\vdash \phi_1 \dots \vdash \phi_n}{\vdash \phi}$, that is by deriving $\vdash \phi$ under the assumptions $\vdash \phi_1 \dots \vdash \phi_n$.
     \[
         \begin{aligned}
@@ -301,12 +301,219 @@ With the rule instead:
 \end{note}
 %
 \subsubsection{Decidability of Hilbert Deduction System}\label{sub:lo_decidability_of_hilbert_deduction_system} % (fold)
-
+There is an algorithm that establishes whether a \hyperref[rem:ded-derivation]{Derivation} for $\vc{\phi_1}{\phi_n} \vdash \phi$, for $\dfrac{\vdash \phi_1 \dots \vdash \phi_n}{\vdash \phi}$ exists, by using axioms and rules and instantiating their variables, and computes such a \hyperref[rem:ded-derivation]{Derivation}.
+\begin{note}[Phylosophy of Deduction Systems]
+    They give a ``typographical'' way of checking validity of a \hyperref[def:formula]{Formula}
+\end{note}
 % subsubsection Decidability of Hilbert Deduction System (end)
 % subsection Hilbert Deduction System (end)
 % section Deduction Systems (end)
 %
 \section{Predicate Logic}\label{sec:lo_predicate_logic} % (fold)
-
+In \hyperref[sec:lo_propositional_logic]{Propositional Logic} you can model sentences like: ``If it rains, then it is true that it rains, or it snows''
+\begin{ceq}
+    p = \text{it rains},\quad q = \text{it snows} \\
+    \models p \to p \lor q    
+\end{ceq}
+\begin{definition}{Predicate Logic}{pred-logic}
+    \textbf{Predicates} should be more structured, and discuss individual and global properties: ``All men are mortal, Socrates is a man, therefore Socrates is mortal''
+    \[
+        \models \pt{\forall \, X \pt{man(X) \to mort(X)} \land man(socrat)} \to mort(socrat)
+    \]
+\end{definition}
+\begin{example}{}{}
+    Every student is younger than some instructor
+    \[
+        M \models \pt{\forall \, X \pt{stud(X) \to \pt{\exists \, Y \pt{instr(Y) \land younger(X,\, Y)}}}}
+    \]
+\end{example}
+\begin{note}[Ingredients]
+    Universal $\pt{\forall }$ and existential $\pt{\exists }$ quantification.
+    Atomic \hyperref[def:formula]{Formulas} are not just propositional symbols $p,\, q,\, \dots $, but are predicates applied to terms ($man/1$, $younger/2$, $\dots$): terms can be variables $\pt{X}$ or constants $\pt{socrat}$.
+\end{note}
+\begin{remark}{Interpretation}{}
+    The first example is a \hyperref[def:tautology]{Tautology} independently of the meaning of $man/1$, $mort/1$, and constant $socrat$, that is independently of the model $M$.
+    \emptyln{}
+    The second example is true only if $M$ is properly introduced that defines how $stud/1$, $instr/1$ and $younger/2$ work.
+    \begin{note}
+        $M$ should provide an interpretation for predicates and terms
+    \end{note}
+\end{remark}
+%
+\subsection{Syntax}\label{sub:lo_syntax} % (fold)
+\begin{definition}{Term}{term}
+    A \textbf{term} $t$ over ${\pt{\pair{C}{F}}}$ has syntax:
+    \[
+        t ::= x|c|f \pt{\vc{t_1}{t_n}}
+    \]
+    where:
+    \begin{itemize}
+        \item $x$ is a variable ($x,\, y,\, z,\,\dots $);
+        \item $c$ is a constant $\pt{c,\, d,\, e,\, \dots \in C}$;
+        \item $f(\dots )$ is a \textbf{compound term}: an $n$-ary function $f \in F$ with $t_i$ terms as \textbf{arguments};
+    \end{itemize}
+    \begin{note}
+        A term yields an individual in the domain of discourse
+    \end{note}
+\end{definition}
+\begin{note}[Formulas]
+    A \hyperref[def:formula]{Formula} over $\pt{C,\, F,\, P}$ has syntax:
+    \[
+        \phi ::= p \pt{\vc{t_1}{t_n}} | \top |\bot |\neg \, \phi|\phi \land \phi|\phi \lor \phi|\phi \to \phi| \forall \, x\phi| \exists \, x\phi
+    \]
+    where:
+    \begin{itemize}
+        \item $p$ is an \textbf{atomic formula}: an $n$-ary predicate $\pt{p \in P}$ with $t_i$ \hyperref[def:term]{Terms} over $\pt{\pair{C}{F}}$ as \textbf{arguments} ($n$ can be $0$);
+        \item a formula $\top ,\, \bot \, \neg \, \phi,\, \phi \land \phi,\, \phi \lor \phi,\, \phi \to \phi$ (as for propositions);
+        \item $\forall $ a universal quantification of $x$ in $\phi$;
+        \item $\exists $ an existential quantification of $x$ in $\phi$;
+    \end{itemize}
+\end{note}
+\begin{remark}{Interpretation}{}
+    A model $M$ for formulas over $\pt{C,\, F,\, P}$ is of the kind $\ag{A,\, \mathcal{C},\, \mathcal{F},\, \mathcal{P}}$, where:
+    \begin{itemize}
+        \item $A$ is a non-empty universe of concrete values (the individuals);
+        \item $\mathcal{C}: C \mapsto A$ associates to each constant a concrete value;
+        \item $\mathcal{F} : F \mapsto \pt{A^n \mapsto A}$ associates to each function name a concrete function;
+        \item $\mathcal{P} : P \mapsto \pt{A^n \mapsto \pg{\text{F},\, \text{T}}}$ associates to each predicate name a concrete predicate;
+    \end{itemize}
+    \begin{note}[Understanding]
+        That is, a specific model $M$ associates:
+        \begin{itemize}
+            \item a \hyperref[def:term]{Term} $t$, once its variable have been substituted with concrete values, to a concrete value;
+            \item an \textbf{atomic formula} $p \pt{\vc{t_1}{t_n}}$ to a boolean value;
+        \end{itemize}
+    \end{note}
+\end{remark}
+\begin{example}{Students and Instructors}{}
+    Given the model:
+    \[
+        M \models \pt{\forall \, X \pt{stud(X) \to \pt{\exists\, Y \pt{instr(Y) \land younger(X,\, Y)}}}}
+    \]
+    and $C = \pg{}$, $F = \pg{}$, $P = \pg{stud/1,\, instr/1,\, younger/2}$, we can have:
+    \begin{itemize}
+        \item $A = \pg{\text{bravetti, rossi, omicini, bianchi, natali}}$;
+        \item $C = \pg{}$;
+        \item $F = \pg{}$;
+        \item $P = \pg{stud(\text{bravetti}) = F,\, \dots,\, instr(\text{bravetti}) = T,\, \dots}$;
+    \end{itemize}
+\end{example}
+\begin{example}{Peano Arithmetics}{}
+    Given constant $z$, functions $s/1$, $+/2$, $*/2$ (in infix notation), predicates $>/2$, $=/2$ (in infix notation).
+    $A$ the set $\N = \pg{0,\, 1,\, 2,\, \dots }$ of natural numbers, $\mathcal{C}$ associates constant $z$ to $0$, $\mathcal{F}$ associates function name $s/1$ to the function that computes the successor, $+/2$ to mathematical sum, $\mathcal{P}$ associates predicate name $>/2$ to the greater than predicate between numbers.
+    \emptyln{}
+    The natural numbers are not closed under square root:
+    \[
+        M_P \models \forall\, y \pt{\neg\, \exists\, x \pt{x \times x = y}}
+    \]
+    The existence of a greater value:
+    \[
+        M_P \models \forall\, x \,\exists\, y \pt{y > x}
+    \]
+\end{example}
+%
+\subsubsection{Closed Formulas}\label{sub:lo_closed_formulas} % (fold)
+\begin{definition}{Bounded Occurrence}{bounded-occurrence}
+    The occurrence of a variable $x$ in \hyperref[def:formula]{Formula} $\phi$ is said to be \textbf{bound}, if that occurrence is inside a \textbf{binder} of kind $\forall\, x$ or $\exists\, x$.
+\end{definition}
+\begin{definition}{Free Occurrence}{free-occurrence}
+    An occurrence of a variable is called \textbf{free} if it is \hyperref[def:bounded-occurrence]{Not Bound}.
+\end{definition}
+\begin{example}{}{}
+    In $p \pt{x} \land \forall\, x \pt{p(x) \lor c}$ the left-most occurrence of $x$ is \textbf{free}, the right-most occurrence of $x$ is \textbf{bound}.
+\end{example}
+\begin{definition}{Closed Formula}{closed-formula}
+    $\phi$ is a \textbf{closed formula} if it \red{does not include} \hyperref[def:free-occurrence]{Free Variable Occurrence}. 
+\end{definition}
+% subsubsection Closed Formulas (end)
+% subsection Syntax (end)
+%
+\subsection{Semantics for Predicate Logic}\label{sub:lo_semantics_for_predicate_logic} % (fold)
+The semantics for \hyperref[def:closed-formula]{Closed Formulas} define the satisfaction relation $M \models \phi$ as:
+\begin{itemize}
+    \item $M \models p \pt{\vc{t_1}{t_n}} \iff M(p\pt{\vc{t_1}{t_n}}) = T$;
+    \item $M \models \top$;
+    \item $M\not \models \bot$;
+    \item $M \models \neg \,\phi \iff\, M \not\models\phi$;
+    \item $M \models \phi \land \phi' \iff M \models\phi \text{ and } M \models\phi'$;
+    \item $M \models \phi \lor \phi' \iff M \models\phi \text{ or } M \models\phi'$;
+    \item $M \models \phi \to \phi' \iff M \models\phi \text{ implies } M \models\phi'$;
+    \item $M \models \forall\, x\phi \iff \forall\, v \in A$ we have $M \models \phi \ps{v/x}$;
+    \item $M \models \exists\, x\phi \iff \exists\, v \in A$ such that $M \models \phi \ps{v/x}$;
+\end{itemize}
+\begin{remark}{Simplified version}{}
+    A simplified version has the following syntax:
+    \[
+        \phi ::= p \pt{\vc{t_1}{t_n}}|\neg\, \phi|\phi \to \phi|\forall\, x\phi
+    \]
+\end{remark}
+where $\phi \ps{v/x}$ means substituting \hyperref[def:free-occurrence]{Free Occurrences} of $x$ in $\phi$ with $v$.
+\begin{warning}
+    The definition of $M \models \phi$ is based on checking $M \models \phi'$ for (sub)formulas $\phi'$ including $v$ instead of \hyperref[def:free-occurrence]{Free} variables $x$
+\end{warning}
+\begin{definition}{Semantics}{semantics}
+    Given a model $M = \ag{A,\, \mathcal{C}, \mathcal{F}, \mathcal{P}}$, we can define $M()$ over:
+    \begin{itemize}
+        \item \textbf{atomic formulas}:
+            \[
+                M \pt{p \pt{\vc{t_1}{t_n}}} = \mathcal{P}(p) \pt{\vc{M \pt{t_1}}{m \pt{t_n}}}
+            \]
+        \
+        \item \hyperref[def:term]{Terms} $t$, with variables $x$ substituted by values $v$:
+            \[
+                \begin{aligned}
+                    &M(v) = v \\
+                    &M(c) = \mathcal{C}(c) \\
+                    &M \pt{f \pt{\vc{t_1}{t_n}}} = \mathcal{F}(f)\pt{\vc{M \pt{t_1}}{M \pt{t_n}}}
+                \end{aligned}
+            \]
+    \end{itemize}
+\end{definition}
+%
+\begin{note}[Logical Consequence and Equivalence]
+    Same as for \hyperref[def:logical-consequence]{Propositional Logic}:
+    \[
+        \exists\, x\phi \equiv \neg\, \forall\, x \neg\,\phi
+    \]
+\end{note}
+\begin{warning}[Validity in Undecidable]
+    Turing and Church proved that validity is undecidable: the problem $\models \phi$ is in general \textbf{undecidable}, over formulas $\phi$ using equality and another predicate with parity at least $2$
+    \emptyln{}
+    A procedure implementing $\models \phi$, for a general $\phi$, exists such that:
+    \begin{itemize}
+        \item if $\models \phi$, a positive answer is provided in a finite amount of time;
+        \item if $\not \models \phi$, the procedure does not terminate;
+    \end{itemize}
+    The procedure consists of trying \hyperref[rem:ded-derivation]{Derivations} in a \hyperref[sec:lo_deduction_systems]{Deductive System} in order of increasing length.
+\end{warning}
+% subsection Semantics for Predicate Logic (end)
+%
+\subsection{Hilbert Deduction System}\label{sub:lo_pred_hilbert_deduction_system} % (fold)
+The minimal syntax is:
+\[
+    \phi ::= p \pt{\vc{t_1}{t_n}}|\neg\, \phi|\phi \to \phi|\forall\, x\phi
+\]
+with the following axioms:
+\begin{itemize}
+    \item those of \hyperref[sub:lo_hilbert_deduction_system]{Propositional Logic};
+    \item $\vdash \pt{\forall\, x\alpha} \to \alpha \ps{t/x}$ with no \hyperref[def:free-occurrence]{Free} variables in $t$ becoming \hyperref[def:bounded-occurrence]{Bound};
+    \item $\vdash \forall\, x \pt{\alpha \to \beta} \to \pt{\alpha \to \pt{\forall\, x\beta}}$ with $x$ \textbf{not free} in $\alpha$;
+\end{itemize}
+Also, with the following rules:
+\begin{itemize}
+    \item $\dfrac{\vdash \alpha \quad \vdash \alpha \to \beta}{\vdash \beta}$ (Modus Ponens);
+    \item $\dfrac{\vdash \phi}{\vdash \forall\, x\phi}$ (Universal Generalization);
+\end{itemize}
+where $\phi \ps{t/x}$ means substituting \hyperref[def:free-occurrence]{Free Occurrences} of $x$ in $\phi$ with $t$.
+\begin{example}{}{}
+    The last rule can be used to derive $\forall\, x p \pt{x} \to \pt{q(x) \to p(x)}$, in \textit{intermediate} steps of \hyperref[rem:ded-derivation]{Derivations} works with open \hyperref[def:formula]{Formulas}.
+\end{example}
+\begin{note}[Correctness and Completeness]
+    It can be proven that $\vdash $ is still correct and complete: a \hyperref[def:formula]{Formula} is \hyperref[def:tautology]{Valid} if and only if it has a \textbf{proof}, like a \hyperref[rem:ded-derivation]{Derivation}
+\end{note}
+\begin{critical}[Undecidability]
+    $\vdash $ is \textbf{undecidable}, consequence of undecidability of $\models $
+\end{critical}
+% subsection Hilbert Deduction System (end)
 % section Predicate Logic (end)
 % chapter Basic Logic (end)

@@ -26,4 +26,6 @@ return {
     syntax_trees = { cmd = "\\hyperref[def:pg-syntax-tree]{Syntax Trees}", desc = "Syntax Trees" },
     formula = { cmd = "\\hyperref[def:formula]{Formula}", desc = "Formula" },
     formulas = { cmd = "\\hyperref[def:formula]{Formulas}", desc = "Formulas" },
+    term = { cmd = "\\hyperref[def:term]{Term}", desc = "Term" },
+    terms = { cmd = "\\hyperref[def:term]{Terms}", desc = "Terms" },
 }
