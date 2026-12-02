@@ -310,6 +310,11 @@ return {
     make_shortcut("quad", "quad", "Quad Symbol \\quad"),
     make_shortcut("forall", "forall\\,", "For all Symbol \\forall"),
     make_shortcut("exists", "exists\\,", "Exists Symbol \\exists"),
+    make_shortcut("circ", "bigcirc\\,", "Big Circ Symbol \\bigcirc"),
+    make_shortcut("box", "Box\\,", "Box Symbol \\Box"),
+    make_shortcut("diamond", "Diamond\\,", "Diamond Symbol \\Diamond"),
+    make_shortcut("until", "until", "Custom Until Symbol u"),
+    make_shortcut("then", "Rightarrow", "Rightarrow Symbol \\Rightarrow"),
     s({ trig = "pair", dscr = "Pair (1, 2)", indet = false }, {
         t("\\pair{"),
         i(1),

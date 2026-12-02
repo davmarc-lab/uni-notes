@@ -1,0 +1,157 @@
+% ltex: language=it
+\chapter{Model Checking}\label{chap:mc_model_checking} % (fold)
+\section{Logiche Temporali}\label{sec:mc_logiche_temporali} % (fold)
+Le \hyperref[chap:lo_basic_logic]{Logiche Classiche} considerano un unico mondo sul quale esprimono proprietà che sono sempre vere o false.
+\begin{example}{}{}
+    La proposizione ``È lunedì'' risulta essere o sempre vera o sempre falsa.
+\end{example}
+Ma i sistemi software sono sistemi \textbf{dinamici}; le logiche temporali permettono di esprimere proprietà temporali, ovvero vere in alcuni mondi e false in altri.
+I mondi considerati corrispondono a diversi momenti temporali, possono essitere diversi modi per mettere in relazione questi mondi:
+\begin{multicols}{2}
+    \begin{cimage}
+        \includegraphics[width=.4\textwidth]{assets/20261202_165306.png}
+        \caption{Linear Time}\label{fig:20261202_165306}
+    \end{cimage}
+    \begin{cimage}
+        \includegraphics[width=.4\textwidth]{assets/20261202_165341.png}
+        \caption{Branching Time}\label{fig:20261202_165341}
+    \end{cimage}
+\end{multicols}
+%
+\subsection{Linear Temporal Logic}\label{sub:mc_linear_temporal_logic} % (fold)
+\begin{definition}{Linear Temporal Logic}{ltl}
+    Estende la \hyperref[sec:lo_propositional_logic]{Logica Proposizionale} con operatori per specificare proprietà su sequenze in linear time di mondi:
+    \begin{ctable}{|c|l|}
+        \hline
+        $\bigcirc\,\vphi$ & $\vphi$ è vera nel momento \textbf{successivo} \\
+        $\Box\, \vphi$ & $\vphi$ è vera in \textbf{tutti} i momenti \\
+        $\Diamond\, \vphi$ & $\vphi$ è vera in \textbf{un qualsiasi successivo} momento \\
+        $\vphi u\, \psi$ & $\vphi$ è vera \textbf{fino a quando} $\psi$ è vera \\
+        \hline
+    \end{ctable}
+\end{definition}
+\begin{example}{}{}
+    In qualsiasi momento, senza passaporto o senza biglietto non è possibile salire sull'aereo.
+    \[
+        \Box\, \pt{\pt{\neg\, passport \lor \neg\, ticket} \Rightarrow \bigcirc\, \neg\, board\_flight}
+    \]
+    Sistema in cui si richiede l'esecuzione di un task: tale richiesta viene ricevuta, elaborata ed eseguita.
+    \[
+        \begin{aligned}
+            &\Box\, \pt{requested \Rightarrow \Diamond\, received} \\
+            &\Box\, \pt{received \Rightarrow \bigcirc\, processed} \\
+            &\Box\, \pt{processed \Rightarrow \Diamond\, \Box\, done}
+        \end{aligned}
+    \]
+    In tale sistema, se si richiede l'esecuzione del task, questo sarà sicuramente eseguito.
+    Formalmente la seguente proprietà, per un tale sistema, è falsa:
+    \[
+        requested \land \Box\, \neg\, done
+    \]
+\end{example}
+\begin{note}[Sintassi]
+    \[
+        \begin{aligned}
+            \vphi,\, \psi \to \quad p \, &|\text{ atomic proposition}\\
+            \top  \, &|\text{ true} \\
+            \bot  \, &|\text{ false} \\
+            \neg\, \vphi  \, &|\text{ complement} \\
+            \vphi \land \psi  \, &|\text{ conjuction} \\
+            \vphi \lor \psi  \, &|\text{ disjunction} \\
+            \red{\bigcirc\, \vphi} \, &|\text{ next time} \\
+            \red{\Box\, \vphi} \, &|\text{ always} \\
+            \red{\Diamond\, \vphi} \, &|\text{ sometime} \\
+            \red{\vphi \until \psi} \, &|\text{ until}
+        \end{aligned}
+    \]
+\end{note}
+%
+\begin{definition}{Modello}{modello}
+    Si considerano le formule di \hyperref[def:ltl]{LTL} che utilizzando proposizioni $p \in P$.
+    Un \textbf{modello} $\pi$ è una \textbf{sequenza infinita} $\pi_1,\, \pi_2,\, \dots $ di mondi dove $\pi_i$ è una funzione:
+    \[
+        \pi_i : P \to \pg{T,\,F}
+    \]
+\end{definition}
+\begin{note}
+    Nei disegni visti si rappresenta l'insieme delle proposizioni vere
+\end{note}
+%
+\subsubsection{Semantica di LTL}\label{sub:mc_semantica_di_ltl} % (fold)
+Si definisce la relazione $\pi \models \phi$ come:
+\begin{itemize}
+    \item $\pi \models p \iff \pi_1(p) = T$;
+    \item $\pi \models \top$;
+    \item $\pi \not\models \bot$;
+    \item $\pi \models \neg \,\phi \iff\,\text{not } \pi \models\phi$;
+    \item $\pi \models \phi \land \phi' \iff \pi \models\phi \text{ and } \pi \models\phi'$;
+    \item $\pi \models \phi \lor \phi' \iff \pi \models\phi \text{ or } \pi \models\phi'$;
+    \item $\pi \models \phi \to \phi' \iff \pi \models\phi \text{ implies } \pi \models\phi'$;
+\end{itemize}
+% subsubsection Semantica di LTL (end)
+%
+\subsubsection{Operatore next}\label{sub:mc_operatore_next} % (fold)
+Usato per indicare proposizioni vere nel prossimo momento temporale:
+\begin{cimage}
+    \includegraphics[width=.6\textwidth]{assets/20261202_182601.png}
+\end{cimage}
+\begin{note}[Semantica]
+    \[
+        \pi \models \bigcirc\, \vphi \iff \pi^2 \models \vphi
+    \]
+    Con $\pi^i$ si rappresenta la sequenza infinita ottenuta da $\pi$ partendo dal mondo $i$-esimo
+\end{note}
+\begin{example}{}{}
+    \begin{ceq}
+        \pt{sad \land \neg\, rich} \Rightarrow \bigcirc\, sad \\
+        \pt{\pt{x = 0} \land add3} \Rightarrow \bigcirc\, \pt{x = 3}
+    \end{ceq}
+\end{example}
+% subsubsection Operatore next (end)
+%
+\subsubsection{Operatore sometime}\label{sub:mc_operatore_sometime} % (fold)
+Usato per indicare proposizione vere ora o in un qualche momento futuro:
+\begin{cimage}
+    \includegraphics[width=.6\textwidth]{assets/20261202_182909.png}
+\end{cimage}
+\begin{note}[Semantica]
+    \[
+        \pi \models \Diamond\, \vphi \iff \text{esiste un } i \ge 1 \text{ tale che } \pi^i \models \vphi
+    \]
+\end{note}
+% subsubsection Operatore sometime (end)
+%
+\subsubsection{Operatore always}\label{sub:mc_operatore_always} % (fold)
+Usato per indicare proposizioni vere ora e in tutti i momenti futuri:
+\begin{cimage}
+    \includegraphics[width=.6\textwidth]{assets/20261202_183056.png}
+\end{cimage}
+\begin{note}[Semantica]
+    \[
+        \pi \models \Box\, \vphi \iff \text{per tutti gli } i \ge 1 \text{ si ha } \pi^i \models \vphi
+    \]
+\end{note}
+% subsubsection Operatore always (end)
+%
+\subsubsection{Operatore until}\label{sub:mc_operatore_until} % (fold)
+Usato per mettere in relazione due proposizioni, una vera ora ed in tutti i momenti successivi fino a un momento in cui è vera la seconda:
+\begin{cimage}
+    \includegraphics[width=.6\textwidth]{assets/20261202_183311.png}
+\end{cimage}
+\begin{note}[Semantica]
+    \begin{ceq}
+        \pi \models \vphi \until \psi \iff \text{esiste un } i \ge 1 \text{ tale che } \pi^1 \models \psi \text{ e} \\
+        \text{per tutti i } \for[j][1][i-1] \text{ si ha } \pi^j \models \vphi
+    \end{ceq}
+\end{note}
+% subsubsection Operatore until (end)
+% subsection Linear Temporal Logic (end)
+% section Logiche Temporali (end)
+%
+\section{Automi e Logiche Temporali}\label{sec:mc_automi_e_logiche_temporali} % (fold)
+
+% section Automi e Logiche Temporali (end)
+%
+\section{Modelli per Sistemi Concorrenti}\label{sec:mc_modelli_per_sistemi_concorrenti} % (fold)
+% section Modelli per Sistemi Concorrenti (end)
+% chapter Model Checking (end)
