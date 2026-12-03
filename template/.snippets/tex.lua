@@ -212,9 +212,9 @@ return {
         i(0),
     }),
     s({ trig = "neq", dscr = "Notion Equation block", indet = true }, {
-        t({ "\\begin{ceq}", fake_indent }),
+        t({ "\\[", fake_indent .. "\\begin{aligned}", fake_indent .. fake_indent }),
         i(0),
-        t({ "", "\\end{ceq}" }),
+        t({ "", fake_indent .. "\\end{aligned}", "\\]" }),
     }),
     s({ trig = "beq", dscr = "Numbered equation block", indet = true }, {
         t("\\begin{equation}\\label{"),
@@ -287,6 +287,7 @@ return {
     }),
 
     -- LaTeX symbols
+    make_shortcut("infinity", "infty", "Infinity Symbol \\infty"),
     make_shortcut("cdot", "cdot", "Cdot Symbol \\cdot"),
     make_shortcut("dots", "dots", "Dots Symbol \\dots"),
     make_shortcut("times", "times", "Times Symbol \\times"),
@@ -327,11 +328,13 @@ return {
         t("_{"),
         i(1),
         t("}"),
+        i(0)
     }),
     s({ trig = "higher", dscr = "Higher", indet = false }, {
         t("^{"),
         i(1),
         t("}"),
+        i(0)
     }),
     make_wrappable("cal", "mathcal", "Mathcal \\mathcal"),
     make_wrappable("pt", "pt", "Left Right Round Brackets"),

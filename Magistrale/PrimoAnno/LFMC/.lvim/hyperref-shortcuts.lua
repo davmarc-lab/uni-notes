@@ -28,4 +28,7 @@ return {
     formulas = { cmd = "\\hyperref[def:formula]{Formulas}", desc = "Formulas" },
     term = { cmd = "\\hyperref[def:term]{Term}", desc = "Term" },
     terms = { cmd = "\\hyperref[def:term]{Terms}", desc = "Terms" },
+    sometime = { cmd = "\\hyperref[sub:mc_operatore_sometime]{Sometime}", desc = "Sometime" },
+    always = { cmd = "\\hyperref[sub:mc_operatore_always]{Always}", desc = "Always" },
+    untils = { cmd = "\\hyperref[sub:mc_operatore_until]{Until}", desc = "Until" },
 }

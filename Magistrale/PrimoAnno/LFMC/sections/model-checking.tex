@@ -65,7 +65,6 @@ I mondi considerati corrispondono a diversi momenti temporali, possono essitere 
         \end{aligned}
     \]
 \end{note}
-%
 \begin{definition}{Modello}{modello}
     Si considerano le formule di \hyperref[def:ltl]{LTL} che utilizzando proposizioni $p \in P$.
     Un \textbf{modello} $\pi$ è una \textbf{sequenza infinita} $\pi_1,\, \pi_2,\, \dots $ di mondi dove $\pi_i$ è una funzione:
@@ -139,19 +138,189 @@ Usato per mettere in relazione due proposizioni, una vera ora ed in tutti i mome
     \includegraphics[width=.6\textwidth]{assets/20261202_183311.png}
 \end{cimage}
 \begin{note}[Semantica]
-    \begin{ceq}
-        \pi \models \vphi \until \psi \iff \text{esiste un } i \ge 1 \text{ tale che } \pi^1 \models \psi \text{ e} \\
-        \text{per tutti i } \for[j][1][i-1] \text{ si ha } \pi^j \models \vphi
-    \end{ceq}
+    \[
+        \begin{aligned}
+            \pi \models \vphi \until \psi \iff \text{esiste un } i \ge 1 \text{ tale che } \pi^1 \models \psi \text{ e} \\
+            \text{per tutti i } \for[j][1][i-1] \text{ si ha } \pi^j \models \vphi
+        \end{aligned}
+    \]
 \end{note}
 % subsubsection Operatore until (end)
+%
+\subsubsection{Operatori Minimali}\label{sub:mc_operatori_minimali} % (fold)
+Gli operatori ``always'' e ``sometime'' sono \textbf{operatori duali}:
+\[
+    \neg\, \Box\, \vphi \equiv \Diamond\, \neg\, \vphi
+\]
+\begin{note}
+    \hyperref[sub:mc_operatore_sometime]{Sometime} può essere espresso usando \hyperref[sub:mc_operatore_until]{Until}:
+    \[
+        \Diamond\, \vphi \equiv \top \until \vphi
+    \]
+\end{note}
+Di conseguenza tutti gli operatori possono essere espressi usando solo \hyperref[sub:mc_operatore_next]{Next} e \hyperref[sub:mc_operatore_until]{Until}.
+\begin{note}[Relazione con Operatori Classici]
+    \hyperref[sub:mc_operatore_sometime]{Sometime} distribuisce su \textbf{OR} $\lor $, mentre \hyperref[sub:mc_operatore_always]{Always} su \textbf{AND} $\land $:
+    \[
+        \begin{aligned}
+            \Diamond\, \pt{\vphi \lor \psi}\equiv \Diamond\, \vphi \lor \Diamond\, \psi \\
+            \Box\, \pt{\vphi \land \psi} \equiv \pt{\neg\, \psi \until \pt{\neg\, \vphi \land \neg\, \psi}} \lor \Box\, \neg\, \psi
+        \end{aligned}
+    \]
+    \begin{tip}
+        $\vphi$ diventa falso prima che $\psi$ sia vero, oppure $\psi$ non è mai vero
+    \end{tip}
+\end{note}
+%
+\paragraph{Notazione Alternativa}\label{par:mc_notazione_alternativa} % (fold)
+Notazione standard testuale per gli operatori temporali: \textbf{U} per \hyperref[sub:mc_operatore_until]{Until} e:
+\begin{itemize}
+    \item $\Diamond\, $ $F$ (in qualche momento nel \textbf{F}uturo);
+    \item $\Box\, $ $G$ (\textbf{G}lobalmente nel futuro);
+    \item $\bigcirc\, $ $X$ (ne\textbf{X}time);
+\end{itemize}
+Oppure semplicemente:
+\begin{itemize}
+    \item $<>$, \hyperref[sub:mc_operatore_sometime]{Sometime};
+    \item $[]$, \hyperref[sub:mc_operatore_always]{Always};
+    \item $()$, \textbf{next};
+\end{itemize}
+% paragraph Notazione Alternativa (end)
+% subsubsection Operatori Minimali (end)
 % subsection Linear Temporal Logic (end)
+%
+\subsection{Proprietà Tipiche per i Sistemi Software}\label{sub:mc_propriet_tipiche_per_i_sistemi_software} % (fold)
+Esistono concetti utili che tipicamente sono importanti nei sistemi informatici:
+\begin{itemize}
+    \item proprietà di \textbf{safety}, non si raggiungono mai stati con errori;
+    \item proprietà di \textbf{liveness}, prima o poi si eseguirà una certa azione;
+    \item proprietà di \textbf{fairness}, se si richiede una cosa infinite volte, questa verrà eseguita infinite volte;
+\end{itemize}
+\begin{definition}{Safety}{safety}
+    Qualcosa di cattivo non accadrà mai, ovvero non vengono mai raggiunti stati con errori.
+    \[
+        \Box\, \neg\, \pt{\text{reactor\_temp} > 1000}
+    \]
+    \begin{note}
+        Tipicamente espresse come: $\Box\, \neg\, \dots $
+    \end{note}
+\end{definition}
+\begin{definition}{Liveness}{liveness}
+    Qualcosa di buono accadrà, ovvero prima o poi si eseguirà una certa azione.
+    \[
+        \Box\, \pt{\text{start} \to \Diamond\, \text{terminate}}
+    \]
+    \begin{note}
+        Tipicamente espresse come: $\Diamond\, \dots $
+    \end{note}
+\end{definition}
+\begin{definition}{Fairness}{fairness}
+    Se qualcosa è richiesta infinite volte, allora avverrà infinite volte.
+    \[
+        \Box\, \Diamond\, \text{ready} \to \Box\, \Diamond\, \text{run}
+    \]
+\end{definition}
+% subsection Proprietà Tipiche per i Sistemi Software (end)b
+%
+\subsection{LTL come Frammento Decidibile della Logica}\label{sub:mc_ltl_come_frammento_decidibile_della_logica} % (fold)
+Le proposizioni $\pi_i(p)$ per $i\ge 1$ sono codificate tramite predicati unari $p(i)$ su numeri naturali, con costante $z$ associata a $0$ e $s(i)$ funzione successore.
+\emptyln{}
+Una formula \hyperref[def:ltl]{LTL} $\vphi$ è codificata dalla formula:
+\[
+    \ps{\vphi}_{s(z)}
+\]
+dove:
+\begin{multicols}{2}
+    \begin{itemize}
+        \item $\ps{p}_t = p(t)$;
+        \item $\ps{\bigcirc\, \vphi}_t = \ps{\vphi}_{s(t)}$;
+        \item $\ps{\Diamond\, \vphi}_t = \exists\, t'\,|\, t' \ge t \land \ps{\vphi}_{t'}$;
+        \item $\ps{\Box\, \vphi}_t = \forall\, t'\,|\, t' \ge t \to \ps{\vphi}_{t'}$;
+    \end{itemize}
+\end{multicols}
+\begin{itemize}
+    \item $\ps{\vphi \until \psi}_t = \exists\, t'\,|\, t' \ge t \land \ps{\psi}_{t'} \land \forall\, t'' \pt{t \le t'' \land s(t'') \le t'} \to \ps{\vphi}_{t''}$;
+\end{itemize}
+% subsection LTL come Frammento Decidibile della Logica (end)
 % section Logiche Temporali (end)
 %
-\section{Automi e Logiche Temporali}\label{sec:mc_automi_e_logiche_temporali} % (fold)
-
-% section Automi e Logiche Temporali (end)
+\section{Labeled Transition Systems e Logiche Temporali}\label{sec:mc_labeled_transition_systems_e_logiche_temporali} % (fold)
+Un \textbf{\acf{lts}} è un \ac{nfa} senza stati di accettazione $F$: è una quadrupla $\pt{Q,\, \Sigma,\, \delta,\, q_0}$ con $\Sigma$ l'insieme di etichette.
+\begin{definition}{Traccia}{traccia}
+    Una \textbf{traccia} $\sigma$ di un \ac{lts} $\pt{Q,\,\Sigma,\,\dt,\,q_0}$ è una sequenza di etichette $l_1,\,l_2,\,\dots $ tale che esistono stati $q_1,\,q_2,\,\dots $ con $q \in \dt \pt{q _{i-1},\,l_i}$ per ogni $\for[i][][len(\si)]$.
+    Il valore $len(\si)$ è la lunghezza della sequenza che può essere $\ift$.
+    \begin{cimage}
+        \includegraphics[width=.6\textwidth]{assets/20261203_160242.png}
+    \end{cimage}
+    \begin{note}
+        Una \textbf{traccia} $\si$ è \textbf{massimale} se $len(\si) = \infty$ oppure se $q_{len(\si)}$ è di blocco, cioè $\dt \pt{q_{len(\si)},\, l} = \emptyset$ per ogni $l \in \Si$
+    \end{note}
+\end{definition}
+%
+\subsection{Esprimere proprietà di LTS con Formule di Logica Temporale}\label{sub:esprimere_propriet_di_lts_con_formule_di_logica_temporale} % (fold)
+In ogni stato, ``mondo'', attraversato lungo una \hyperref[def:traccia]{Traccia} vale una \textbf{sola proposizione} coincidente con l'etichetta della transizione successiva:
+\begin{cimage}
+    \includegraphics[width=.6\textwidth]{assets/20261203_162940.png}
+\end{cimage}
+\begin{warning}
+    Un \ac{lts} soddisfa una \textbf{formula} di \hyperref[def:ltl]{LTL} se \textbf{tutte le sue tracce massimali} soddisfano tale formula
+\end{warning}
+\begin{remark}{Individuazione di un Modello}{}
+    Una \textbf{traccia} $\si = l_1,\,l_2,\,\dots$ di un \ac{lts} $\pt{Q,\,\Si,\,\dt,\,q_0}$ \textbf{individua il modello} $\pi$, per le formule \hyperref[def:ltl]{LTL} con proposizioni $\Si$, è definito da:
+    \[
+        \pi_i(p) = T \iff i\le len(\si) \land p = l_i
+    \]
+    dove $i\ge 1$ e $p \in \Si$
+\end{remark}
+\begin{theorem}{}{}
+    Un \ac{lts} soddisfa una formula $\vphi$ di \hyperref[def:ltl]{LTL} se i modelli $\pi$ individuati da \textbf{tutte} le sue \hyperref[def:traccia]{Tracce Massimali} sono:
+    \[
+        \pi \models \vphi
+    \]
+\end{theorem}
+\begin{example}{Mutua Esclusione}{}
+    \begin{cimage}
+        \includegraphics[width=.6\textwidth]{assets/20261203_163425.png}
+    \end{cimage}
+    \begin{itemize}
+        \item $re1/re2$: richiedono di entrare in sezione critica;
+        \item $en1/en2$: entrano in sezione critica;
+        \item $ex1/ex2$: escono dalla sezione critica;
+    \end{itemize}
+    \begin{note}[Proprietà interessanti]
+        \begin{itemize}
+            \item \textbf{safety}, non c'è la presenza contemporanea in sezione critica:
+                \[
+                    \ps{}\pt{en1 \Rightarrow \pt{-en2 \texttt{ U } ex1}} \land \ps{}\pt{en2 \Rightarrow \pt{-en1 \texttt{ U } ex2}}
+                \]
+            \item \textbf{liveness}, ogni volta che un utente richiede di entrare, successivamente entrerà:
+                \[
+                    \ps{}\pt{re1 \Rightarrow \pt{<>en1}} \land \ps{}\pt{re2 \Rightarrow \pt{<> en2}}
+                \]
+            \item \textbf{fairness}, ... ma siamo sicuri che la richiesta verrà effettivamente accettata?
+                \[
+                    <>re1 \land <> re2
+                \]
+                \begin{warning}[Falso]
+                    Controesempio: $re2 \to en2 \to ex2 \to re2 \to en2 \to ex2 \to \dots $
+                \end{warning}
+        \end{itemize}
+    \end{note}
+    Nuova versione dell'automa: forzando l'alternanza fra gli utenti, sarà sempre vero che entrambi potranno eseguire prima o poi la loro richiesta.
+    \begin{cimage}
+        \includegraphics[width=.6\textwidth]{assets/20261203_165840.png}
+    \end{cimage}
+    \[
+        \ps{}\pt{<>re1 \land <> re2}
+    \]
+\end{example}
+% subsection Esprimere proprietà di LTS con Formule di Logica Temporale (end)
+% section Labeled Transition Systems e Logiche Temporali (end)
 %
 \section{Modelli per Sistemi Concorrenti}\label{sec:mc_modelli_per_sistemi_concorrenti} % (fold)
+I sistemi modellati dagli automi \ac{lts} sono solitamente \textbf{sistemi concorrenti}, dove vari processi interagiscono fra loro.
+\begin{note}
+    Le \textbf{process algebra} sono un modo naturale per rappresentare sistemi di questo tipo: dove si descrivono ogni processo in maniera indipendente e si combinano le descrizioni di tali processi per ottenere l'intero sistema
+\end{note}
 % section Modelli per Sistemi Concorrenti (end)
 % chapter Model Checking (end)
