@@ -322,5 +322,186 @@ I sistemi modellati dagli automi \ac{lts} sono solitamente \textbf{sistemi conco
 \begin{note}
     Le \textbf{process algebra} sono un modo naturale per rappresentare sistemi di questo tipo: dove si descrivono ogni processo in maniera indipendente e si combinano le descrizioni di tali processi per ottenere l'intero sistema
 \end{note}
+In \ac{fsp} un \textbf{processo} è rappresentato come un \ac{lts}:
+\begin{itemize}
+    \item si danno \textbf{nomi agli stati};
+    \item per ogni stato si descrivono le \textbf{transizioni} che lo stato può fare;
+\end{itemize}
+\begin{example}{}{}
+    \begin{cimage}
+        \begin{codeblock}[fsp]{}
+        SWITCH = (on->off->SWITCH).
+        \end{codeblock}
+        \includegraphics[width=.6\textwidth]{assets/20261230_111936.png}
+    \end{cimage}
+\end{example}
+\begin{definition}{Concorrenza}{concorrenza}
+    La \textbf{concorrenza}, o \textbf{interleaving}, consiste nell'esecuzione ``logicamente'' parallela di processi (\ac{lts}), come in un sistema \textbf{multitasking}.
+    \begin{definition}{Sincronizzazione}{sincronizzazione}
+        Per \textbf{sincronizzazione} si intende l'esecuzione \textbf{contemporanea di azioni}.
+    \end{definition}
+\end{definition}
+%
+\subsection{Finite State Process}\label{sub:mc_finite_state_process} % (fold)
+\begin{note}[In FSP]
+    Con \hyperref[def:concorrenza]{Interleaving} si intende: transizioni \textbf{specifiche} di un processo, ovvero \textbf{assenti in altri processi}, che vengono eseguite una alla volta con un \red{ordine arbitrario}.
+    \emptyln{}
+    Con \hyperref[def:sincronizzazione]{Sincronizzazione} si intende: l'esecuzione simultanea di un azione da parte di più \ac{lts}, prevista su \textbf{etichette comuni}.
+\end{note}
+%
+\subsubsection{Composizione Parallela}\label{sub:mc_composizione_parallela} % (fold)
+Dati due \ac{lts} $A_i = \pt{Q_i,\, \Si_i,\,\dt_i,\,{q_0}^i}$, la loro \textbf{composizione parallela} $A_1\,||\,A_2$ è l'\ac{lts} $\pt{Q_1\times Q_2,\,\Si_1\cup\Si_2,\,\dt,\,\pt{{q_0}^1,\,{q_0}^2}}$.
+Dove $\dt$ è definita in due modi diversi:
+\begin{description}
+    \item[Sincronizzazione] Nel caso di \hyperref[def:sincronizzazione]{Sincronizzazione}, per ogni $a\in \Si_1\cap \Si_2$ si ha:
+        \[
+            \dt \pt{\pt{p,\,q},\,a} = \dt_1 \pt{p,\,a}\times \dt_2 \pt{q,\,a}
+        \]
+        cioè se $p \overset{a}{\to}p'$ e $q \overset{a}{\to}q'$, allora $\pt{p,\,q}\overset{a}{\to}\pt{p',\,q'}$.
+    \item[Interleaving] Nel caso di \hyperref[def:concorrenza]{Interleaving}, per ogni $a \notin \Si_1\cap \Si_2$ si ha:
+        \[
+            \dt \pt{\pt{p,\,q},\,a} = \dt_1 \pt{p,\,a}\times \pg{q}\text{ se }a \in \Si_1
+        \]
+        cioè se $p \overset{a}{\to}p'$ allora $\pt{p,\,q} \overset{a}{\to}\pt{p',\,q}$, e:
+        \[
+            \dt \pt{\pt{p,\,q},\,a} = \dt_2 \pt{p,\,a}\times \pg{q}\text{ se }a \in \Si_2
+        \]
+        cioè se $q \overset{a}{\to}q'$ allora $\pt{p,\,q} \overset{a}{\to}\pt{p,\,q'}$.
+\end{description}
+La composizione parallela è \textbf{commutativa} e \textbf{associativa}:
+\begin{itemize}
+    \item l'\ac{lts} di $(A_1\, ||\, A_2)$ è lo stesso di $(A_2\, ||\, A_1)$;
+    \item l'\ac{lts} di $(A_1\, ||\, A_2)\,||\,A_3$ è lo stesso di $A_1\, ||\, (A_2\,||\,A_3)$;
+\end{itemize}
+\begin{example}{Composizione Parallela Multipla}{}
+    \begin{codeblock}[fsp]{}
+    MAKE_A = (makeA->ready->used->MAKE_A).
+    MAKE_B = (makeB->ready->used->MAKE_B).
+    ASSEMBLE = (ready->assemble->used->ASSEMBLE).
+
+    ||FACTORY = (MAKE_A || MAKE_B || ASSEMBLE).
+    \end{codeblock}
+    \begin{cimage}
+        \includegraphics[width=.6\textwidth]{assets/20261230_183828.png}
+    \end{cimage}
+    \begin{note}
+        Le transizioni \texttt{ready} e \texttt{used} sono presenti in tutti gli alfabeti, quindi devono \hyperref[def:sincronizzazione]{Sincronizzarsi}
+    \end{note}
+\end{example}
+\begin{example}{Mutua Esclusione}{}
+    \begin{codeblock}[fsp]{}
+    USER1 = (request1->enter1->exit1->USER1).
+    USER2 = (request2->enter2->exit2->USER2).
+    CONTROLLER = (request1->enter1->exit1->CONTROLLER
+        | request2->enter2->exit2->CONTROLLER).
+
+    ||MUTUAL_EXCLUSION = (USER1 || USER2 || CONTROLLER).
+    \end{codeblock}
+    \begin{cimage}
+        \includegraphics[width=.6\textwidth]{assets/20261230_183917.png}
+    \end{cimage}
+\end{example}
+% subsubsection Composizione Parallela (end)
+%
+\subsubsection{Hiding}\label{sub:mc_hiding} % (fold)
+Permette di \textbf{nascondere} specifiche azioni dall'alfabeto di un \ac{lts}.
+Formalmente, dato un \ac{lts} $A = \pt{Q,\, \Si,\,\dt,\,q_0}$, l'\ac{lts} ottenuto \textbf{limitando il suo alfabeto} a $\Si[']\subseteq\Si$ è $A \text{@} \Si['] = \pt{Q,\,\Si['],\,\dt['],\,q_0}$, dove $\dt[']$ è definita:
+\begin{description}
+    \item[Azioni Nascoste] Per l'azione speciale \textbf{tau}:
+        \[
+            \delta'\pt{p,\,\texttt{tau}} = \bigcup_{a\notin\Sigma'}\delta \pt{p,\,a}
+        \]
+        cioè se $p \overset{a}{\to}p' \land a\notin\Si[']$ allora in $A \text{@}\Sigma'$ si ha $p \overset{\texttt{tau}}{\to}p'$;
+    \item[Azioni Visibili] Per ogni $a \in \Sigma'$ si ha:
+        \[
+            \delta'\pt{p,\,a} = \dt \pt{p,\,a}
+        \]
+        cioè se $p \overset{a}{\to}p' \land a \in \Sigma'$ allora in $A \text{@}\Sigma'$ si ha $p \overset{a}{\to}p'$.
+\end{description}
+\begin{example}{Mutua Esclusione}{}
+    È possibile nascondere le azioni di richiesta:
+    \begin{codeblock}[fsp]{}
+    ||MUTUAL_EXCLUSION =
+        (USER1 || USER2 || CONTROLLER)@{enter1, enter2, exit1, exit2}.
+    \end{codeblock}
+\end{example}
+\begin{remark}{}{}
+    In questo modo è possibile comporre più \ac{lts} con le stesse azioni senza effettuare \hyperref[def:sincronizzazione]{Sincronizzazione}.
+\end{remark}
+% subsubsection Hiding (end)
+% subsection Finite State Process (end)
+%
+\subsection{Reti di Petri}\label{sub:mc_petri_net} % (fold)
+È un approccio \textbf{grafico} alla rappresentazione dei \textbf{modelli concorrenti}, può essere considerato un'\textbf{estensione naturale} degli \hyperref[ex:first-ex]{Automi}.
+\\
+Gli \textbf{stati} vengono chiamate \textbf{piazze}, le quali possono essere \textbf{attive} contemporaneamente indicando la presenza di uno o più \textbf{token} all'interno di esse.
+Le \textbf{transizioni} modificano gli stati attivi e possono avere due effetti:
+\begin{itemize}
+    \item \textbf{consumare} un multi-insieme di stati attivi (token);
+    \item \textbf{generare} un nuovo multi-insieme di stati attivi (token);
+\end{itemize}
+Formalmente, una \textbf{\ac{pn}} è una quintupla del tipo $PN = \pt{P,\,T,\,F,\,W,\,M_0}$, dove:
+\begin{itemize}
+    \item $P = \pg{\vc{p_0}{p_m}}$ è un numero finito di piazze;
+    \item $T = \pg{\vc{t_1}{t_n}}$ è un numero finito di transizioni;
+    \item $F \subseteq \pt{P\times T} \cup \pt{T\times P}$ è un insieme di archi;
+    \item $W:F\to \pg{1,\,2,\,3,\,\dots }$ è una \textbf{funzione peso};
+    \item $M_0:P\to \pg{0,\,1,\,2,\,\dots }$ sono i \textbf{markings} iniziali;
+\end{itemize}
+\begin{note}
+    Sapendo che:
+    \begin{itemize}
+        \item $P\cap T = \emptyset$
+        \item $P\cup T \ne \emptyset$
+    \end{itemize}
+\end{note}
+\begin{definition}{Marking}{pn-marking}
+    Un \textbf{marking} $M$ è un multi-insieme di piazze:
+    \[
+        M:P\to \pg{0,\,1,\,2,\,\dots }
+    \]
+\end{definition}
+\begin{definition}{Transizione}{pn-transizione}
+    Una \textbf{transizione} $t \in T$ di una \ac{pn} è \textbf{abilitata} in un \hyperref[def:marking]{Marking} $M$ se:
+    \[
+        \forall\, p \in P \text{ si ha che } M(p)\ge W(p,\,t)
+    \]
+    \begin{note}
+        L'esecuzione di una $t \in T$ abilitata nel \hyperref[def:pn-marking]{Marking} $M$ fa \textbf{passare} la \ac{pn} al \hyperref[def:pn-marking]{Marking} $M'$ dato da:
+        \[
+            \forall\, p \in P \text{ si ha che } M'(p) = M(p) - W(p,\,t) + W(t,\,p)
+        \]
+    \end{note}
+\end{definition}
+\begin{definition}{Marking Graph}{pn-marking-graph}
+    Il \textbf{marking graph} di una \ac{pn} è un \ac{lts} che ne definisce il comportamento, necessita di:
+    \begin{itemize}
+        \item una \textbf{configurazione iniziale}, ovvero un multi-insieme di \textbf{piazze} dove vengono indicate le quantità di token presenti in ciascuna di esse;
+        \item un \textbf{passaggio di configurazione}, dove sono indicati i modi in cui l'\textbf{esecuzione di una transizione} modifica il \hyperref[def:pn-marking]{Marking} corrente;
+    \end{itemize}
+\end{definition}
+\begin{example}{Marking Graph}{}
+    \begin{cimage}
+        \includegraphics[width=.6\textwidth]{assets/20261230_222247.png}
+    \end{cimage}
+\end{example}
+\begin{definition}{Unbounded}{pn-unbounded}
+    A volte un marking graph può essere infinito, in questo caso la \ac{pn} si dice \textbf{unbounded}: la rete può produrre una quantità illimitata di token.
+\end{definition}
+\begin{example}{}{}
+    \begin{cimage}
+        \includegraphics[width=.6\textwidth]{assets/20261230_222930.png}
+    \end{cimage}
+\end{example}
+\subsubsection{Model Checking}\label{sub:mc_pn_model_checking} % (fold)
+Su \ac{pn} \textbf{bounded} è possibile verificare se una \textbf{formula di \hyperref[def:ltl]{LTL}} è soddisfatta o meno: si considera il \hyperref[def:pn-marking-graph]{Marking Graph} come un \textbf{\ac{lts}} che rappresenta il comportamento della rete di Petri, e poi i \textbf{modelli} $\pi$ di tutte le sue \textbf{tracce massimali}.
+\emptyln{}
+In questo caso si hanno le \textbf{proposizioni} da \textbf{stati} dell'\ac{lts}: gli stati sono i \hyperref[def:pn-marking]{Marking} della Petri Net e vengono definite delle \textbf{proposizioni} che osservano le piazze, quindi la proposizione sarà vera se e solo se la specifica piazza contiene almeno un \textbf{token}.
+\begin{cimage}
+    \includegraphics[width=.6\textwidth]{assets/20261230_221834.png}
+    \caption{Alcune proprietà esprimibili in \hyperref[def:ltl]{LTL}}\label{fig:20261230_221834}
+\end{cimage}
+% subsubsection Model Checking (end)
+% subsection Petri Net (end)
 % section Modelli per Sistemi Concorrenti (end)
 % chapter Model Checking (end)

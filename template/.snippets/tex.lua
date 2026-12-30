@@ -26,7 +26,7 @@ local function make_group(trig, cmd, pre_label, desc)
             label = label:gsub("[^a-zA-Z0-9]+", "_")
             -- trim potential leading/trailing underscores
             label = label:gsub("^_+", ""):gsub("_+$", "")
-            return label
+            return "_" .. label
         end, { 1 }),
         t({ "} % (fold)", "" }),
         i(0),
